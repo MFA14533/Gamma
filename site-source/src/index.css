@@ -169,3 +169,4 @@ html[data-motion=off]{scroll-behavior:auto}html[data-motion=off] *,html[data-mot
 html[data-motion=off] .alien-face{background-position:0 0!important}html[data-motion=off] .alien-peek.is-happy .alien-face{background-position:100% 100%!important}
 
 .alien-face{transform:scaleX(-1)}
+.alien-contact{right:216px;z-index:35}@media(max-width:760px){.alien-contact{right:140px}}@media(max-height:500px){.alien-contact{right:126px}}
