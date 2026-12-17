@@ -17,12 +17,59 @@ const phases=[
   {title:'Ses tasarımı & miks',text:'Diyalog, müzik ve efektleri dengeliyoruz. Görünmeyen detaylarla izleyicinin filmle kurduğu bağı güçlendiriyoruz.',image:'process-sound-mix.webp',alt:'Ses stüdyosunda film sesini miksleyen ses tasarımcısı',detail:'Müzik · Efekt · Ses dengesi'},
   {title:'Son kontrol & teslim',text:'Görüntü ve sesi birlikte kontrol ediyoruz. Filmi yayınlanacağı mecraya uygun oran, çözünürlük ve formatta hazırlıyoruz.',image:'process-delivery.webp',alt:'Filmin bilgisayar ve mobil ekranlarda yayın öncesi kontrolü',detail:'Kontrol · Format · Yayına hazırlık'}]}
 ];
+function slidePositions(element: HTMLDivElement) {
+ const slides = Array.from(element.children) as HTMLElement[];
+ const origin = slides[0]?.offsetLeft || 0;
+ const limit = Math.max(0, element.scrollWidth - element.clientWidth);
+ return slides.map(slide => Math.min(limit, Math.max(0, slide.offsetLeft - origin)));
+}
+
 export default function ProcessGallery(){
- const [selected,setSelected]=useState<number|null>(null),[step,setStep]=useState(0);const modal=useRef<HTMLDialogElement>(null),rail=useRef<HTMLDivElement>(null),opener=useRef<HTMLButtonElement|null>(null);
- useEffect(()=>{if(selected===null)return;const d=modal.current!;d.showModal();const old=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=old;opener.current?.focus()}},[selected]);
- const close=()=>{modal.current?.close();setSelected(null)};
- const move=(index:number)=>{const r=rail.current;if(!r)return;const target=r.children[index] as HTMLElement;if(target)r.scrollTo({left:target.offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.motion==='off'?'auto':'smooth'})};
+ const [selected,setSelected]=useState<number|null>(null),[step,setStep]=useState(0);
+ const modal=useRef<HTMLDialogElement>(null),rail=useRef<HTMLDivElement>(null),opener=useRef<HTMLButtonElement|null>(null);
  const current=selected===null?null:phases[selected];
- return <section id="portfolio" className="section process-section"><div className="section-heading"><div><p className="eyebrow">01 / GÖRSEL DÜNYAMIZ</p><h2>Fikirden filme.<br/><span>Her aşamada birlikte.</span></h2></div><p>Üç bölüm. Tek bir yaratıcı bakış.<br/>Bir başlık seçin, yapım sürecimizi keşfedin.</p></div><div className="process-grid">{phases.map((phase,i)=><button className="process-card" key={phase.name} onClick={e=>{opener.current=e.currentTarget;setStep(0);setSelected(i)}} aria-haspopup="dialog"><img src={'/images/'+phase.image} alt={phase.alt} width="1200" height="800" loading="lazy"/><span className="process-card-shade"/><span className="process-number">0{i+1} / YAPIM SÜRECİ</span><span className="process-glass"><span className="process-title">{phase.name}</span><strong>{phase.subtitle}</strong><span className="process-open">4 aşamayı keşfet <ArrowUpRight size={20}/></span></span></button>)}</div><p className="sample-note">Görseller yapım aşamalarını anlatmak için yapay zekâ ile oluşturulmuştur; gerçek ekip veya müşteri projelerini göstermez.</p>
- <dialog ref={modal} className="process-dialog" aria-labelledby="process-dialog-title" onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===modal.current)close()}}>{current&&<><div className="process-dialog-head"><div><p className="eyebrow">YAPIM SÜRECİ / 0{selected!+1}</p><h2 id="process-dialog-title">{current.name}</h2><p>{current.intro}</p></div><button autoFocus className="process-close" aria-label="Süreç penceresini kapat" onClick={close}><X size={22}/></button></div><div ref={rail} className="process-rail" tabIndex={0} aria-label="Yapım aşamaları; sağ ve sol oklarla gezin" onKeyDown={e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(Math.max(0,Math.min(3,step+(e.key==='ArrowRight'?1:-1))))}}} onScroll={e=>{const r=e.currentTarget;const width=(r.children[0] as HTMLElement)?.offsetWidth||1;setStep(Math.max(0,Math.min(3,Math.round(r.scrollLeft/width))))}}>{current.steps.map((s,i)=><article className="process-slide" key={s.title} aria-label={(i+1)+' / 4: '+s.title}><div className="process-slide-image"><img src={'/images/'+s.image} alt={s.alt} width="1200" height="800" loading={i===0?'eager':'lazy'}/><span>0{i+1} / 04</span></div><div className="process-slide-copy"><span className="process-step-label">{current.name} / 0{i+1}</span><h3>{s.title}</h3><p>{s.text}</p><span className="process-detail">{s.detail}</span></div></article>)}</div><div className="process-controls"><div className="process-dots" aria-label="Aşama seçimi">{current.steps.map((s,i)=><button key={s.title} aria-label={s.title} aria-current={step===i?'step':undefined} onClick={()=>move(i)}><span/></button>)}</div><span className="process-status" aria-live="polite">{step+1} / 4</span><button className="process-arrow" aria-label="Önceki aşama" disabled={step===0} onClick={()=>move(step-1)}><ArrowLeft size={20}/></button><button className="process-arrow" aria-label="Sonraki aşama" disabled={step===3} onClick={()=>move(step+1)}><ArrowRight size={20}/></button></div></>}</dialog></section>
+ useEffect(()=>{
+  if(selected===null)return;
+  const dialog=modal.current;
+  if(!dialog)return;
+  const oldOverflow=document.body.style.overflow;
+  if(!dialog.open)dialog.showModal();
+  document.body.style.overflow='hidden';
+  const closeButton=dialog.querySelector<HTMLButtonElement>('.process-close');
+  closeButton?.focus({preventScroll:true});
+  const track=rail.current;
+  if(track)track.scrollLeft=0;
+  const onResize=()=>{
+   if(!track)return;
+   const positions=slidePositions(track);
+   let nearest=0;
+   positions.forEach((position,index)=>{if(Math.abs(position-track.scrollLeft)<Math.abs(positions[nearest]-track.scrollLeft))nearest=index});
+   setStep(nearest);
+  };
+  const resize=new ResizeObserver(onResize);
+  if(track)resize.observe(track);
+  return()=>{
+   resize.disconnect();
+   if(dialog.open)dialog.close();
+   document.body.style.overflow=oldOverflow;
+   opener.current?.focus({preventScroll:true});
+  };
+ },[selected]);
+ const close=()=>{modal.current?.close();setSelected(null)};
+ const move=(index:number)=>{
+  const track=rail.current;
+  if(!track)return;
+  const positions=slidePositions(track);
+  const target=Math.max(0,Math.min(positions.length-1,index));
+  if(positions[target]===undefined)return;
+  track.scrollTo({left:positions[target],behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.motion==='off'?'auto':'smooth'});
+ };
+ const updateStep=(track:HTMLDivElement)=>{
+  const positions=slidePositions(track);
+  let nearest=0;
+  positions.forEach((position,index)=>{if(Math.abs(position-track.scrollLeft)<Math.abs(positions[nearest]-track.scrollLeft))nearest=index});
+  setStep(previous=>previous===nearest?previous:nearest);
+ };
+ return <section id="portfolio" className="section process-section"><div className="section-heading"><div><p className="eyebrow">01 / GÖRSEL DÜNYAMIZ</p><h2>Fikirden filme.<br/><span>Her aşamada birlikte.</span></h2></div><p>Üç bölüm. Tek bir yaratıcı bakış.<br/>Bir başlık seçin, yapım sürecimizi keşfedin.</p></div><div className="process-grid">{phases.map((phase,i)=><button type="button" className="process-card" key={phase.name} onClick={e=>{opener.current=e.currentTarget;setStep(0);setSelected(i)}} aria-haspopup="dialog" aria-controls="process-dialog"><img src={'/images/'+phase.image} alt={phase.alt} width="1200" height="800" loading="lazy" decoding="async"/><span className="process-card-shade"/><span className="process-number">0{i+1} / YAPIM SÜRECİ</span><span className="process-glass"><span className="process-title">{phase.name}</span><strong>{phase.subtitle}</strong><span className="process-open">4 aşamayı keşfet <ArrowUpRight size={20}/></span></span></button>)}</div><p className="sample-note">Temsili yapım sahneleri; yaratıcı sürecimizi anlatır.</p>
+ <dialog ref={modal} id="process-dialog" className="process-dialog" aria-labelledby="process-dialog-title" aria-describedby="process-dialog-intro" onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target!==modal.current)return;const bounds=e.currentTarget.getBoundingClientRect();if(e.clientX<bounds.left||e.clientX>bounds.right||e.clientY<bounds.top||e.clientY>bounds.bottom)close()}}>{current&&<><div className="process-dialog-head"><div><p className="eyebrow">YAPIM SÜRECİ / 0{selected!+1}</p><h2 id="process-dialog-title">{current.name}</h2><p id="process-dialog-intro">{current.intro}</p></div><button type="button" autoFocus className="process-close" aria-label="Süreç penceresini kapat" onClick={close}><X size={22}/></button></div><div ref={rail} className="process-rail" tabIndex={0} role="region" aria-label="Yapım aşamaları; sağ ve sol oklarla gezin" onKeyDown={e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(step+(e.key==='ArrowRight'?1:-1))}else if(e.key==='Home'||e.key==='End'){e.preventDefault();move(e.key==='Home'?0:current.steps.length-1)}}} onScroll={e=>updateStep(e.currentTarget)}>{current.steps.map((s,i)=><article className="process-slide" key={s.title} aria-label={(i+1)+' / '+current.steps.length+': '+s.title}><div className="process-slide-image"><img src={'/images/'+s.image} alt={s.alt} width="1200" height="800" loading={i===0?'eager':'lazy'} decoding="async"/><span>0{i+1} / 0{current.steps.length}</span></div><div className="process-slide-copy"><span className="process-step-label">{current.name} / 0{i+1}</span><h3>{s.title}</h3><p>{s.text}</p><span className="process-detail">{s.detail}</span></div></article>)}</div><div className="process-controls"><div className="process-dots" role="group" aria-label="Aşama seçimi">{current.steps.map((s,i)=><button type="button" key={s.title} aria-label={s.title} aria-current={step===i?'step':undefined} onClick={()=>move(i)}><span/></button>)}</div><span className="process-status" aria-live="polite" aria-atomic="true">{step+1} / {current.steps.length}</span><button type="button" className="process-arrow" aria-label="Önceki aşama" disabled={step===0} onClick={()=>move(step-1)}><ArrowLeft size={20}/></button><button type="button" className="process-arrow" aria-label="Sonraki aşama" disabled={step===current.steps.length-1} onClick={()=>move(step+1)}><ArrowRight size={20}/></button></div></>}</dialog></section>
 }
