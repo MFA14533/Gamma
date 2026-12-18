@@ -3,49 +3,49 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url(/fonts/font-0.ttf) format('truetype');
+  src: url(/fonts/font-0.woff2) format('woff2'), url(/fonts/font-0.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Barlow Condensed';
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url(/fonts/font-1.ttf) format('truetype');
+  src: url(/fonts/font-1.woff2) format('woff2'), url(/fonts/font-1.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Barlow Condensed';
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url(/fonts/font-2.ttf) format('truetype');
+  src: url(/fonts/font-2.woff2) format('woff2'), url(/fonts/font-2.ttf) format('truetype');
 }
 @font-face {
   font-family: 'IBM Plex Mono';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url(/fonts/font-3.ttf) format('truetype');
+  src: url(/fonts/font-3.woff2) format('woff2'), url(/fonts/font-3.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Inter';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url(/fonts/font-4.ttf) format('truetype');
+  src: url(/fonts/font-4.woff2) format('woff2'), url(/fonts/font-4.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Inter';
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url(/fonts/font-5.ttf) format('truetype');
+  src: url(/fonts/font-5.woff2) format('woff2'), url(/fonts/font-5.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Inter';
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url(/fonts/font-6.ttf) format('truetype');
+  src: url(/fonts/font-6.woff2) format('woff2'), url(/fonts/font-6.ttf) format('truetype');
 }
 
 
@@ -75,7 +75,7 @@ html[data-motion=off]{scroll-behavior:auto}html[data-motion=off] *,html[data-mot
 @media(max-width:1100px){nav{gap:15px}}
 @media(max-width:760px){.equipment{height:auto}.equipment.linear .equipment-stage{padding:65px 6% 35px}.equipment.linear .equipment-panel{min-height:0;padding:0 0 45px}.equipment.linear .equipment-visual{min-height:0;height:320px}.equipment.linear .equipment-object{max-height:300px;visibility:visible}.motion-control{left:12px;bottom:16px;font-size:12px;padding:10px 13px}.footer-bottom{padding-bottom:75px}}
 @media(prefers-reduced-motion:reduce){.hero-camera,.hero-orbit{translate:none!important}.equipment-object{will-change:auto!important}.equipment-panel{visibility:visible!important}.reading-progress{transition:none}}
-.drone-flight{position:fixed;left:0;top:0;width:clamp(140px,16vw,240px);z-index:8;pointer-events:none;opacity:0;contain:layout style;filter:drop-shadow(0 22px 18px #0008)}.drone-flight img{width:100%;height:auto;display:block}.drone-caption{display:block;font:10px 'IBM Plex Mono',monospace;letter-spacing:.15em;color:#b3b7c1;margin-top:-10px;text-align:center}.instagram-contact{display:flex;align-items:center;gap:16px;padding:22px;margin-top:28px;border:1px solid #ffffff25;background:linear-gradient(110deg,#ef483b16,#7763ae0d);transition:border-color .25s,transform .25s}.instagram-contact:hover{border-color:var(--red);transform:translateY(-3px)}.instagram-contact>svg{color:var(--red);flex-shrink:0}.instagram-contact>svg:last-child{margin-left:auto}.instagram-contact strong{display:block;font-size:16px;font-weight:500}.instagram-contact small{display:block;color:#b9bbc3;font-size:14px;margin-top:6px;overflow-wrap:anywhere}.studio-instagram{display:flex;gap:18px;align-items:center;margin-top:30px;padding:24px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px;color:#a6a9b5}.studio-instagram>svg{flex-shrink:0;color:var(--red)}.studio-instagram strong{display:block;color:#eee;font-size:16px;font-weight:500;margin-top:9px}.studio-instagram:hover strong{color:var(--red)}html[data-motion=off] .drone-flight{display:none}@media(max-width:760px){.drone-flight{width:105px;filter:none}.drone-caption{display:none}.instagram-contact{padding:18px;gap:12px}.instagram-contact small{font-size:13px}.studio-instagram{align-items:flex-start;line-height:1.6}}@media(prefers-reduced-motion:reduce){.drone-flight{display:none}}
+.drone-flight{position:fixed;left:0;top:0;width:clamp(140px,16vw,240px);z-index:8;pointer-events:none;opacity:0;contain:layout style;filter:drop-shadow(0 22px 18px #0008)}@media(min-width:761px){.hero .drone-flight{aspect-ratio:3/2;background:url(/images/drone.webp) center/contain no-repeat}}.drone-caption{display:block;font:10px 'IBM Plex Mono',monospace;letter-spacing:.15em;color:#b3b7c1;margin-top:-10px;text-align:center}.instagram-contact{display:flex;align-items:center;gap:16px;padding:22px;margin-top:28px;border:1px solid #ffffff25;background:linear-gradient(110deg,#ef483b16,#7763ae0d);transition:border-color .25s,transform .25s}.instagram-contact:hover{border-color:var(--red);transform:translateY(-3px)}.instagram-contact>svg{color:var(--red);flex-shrink:0}.instagram-contact>svg:last-child{margin-left:auto}.instagram-contact strong{display:block;font-size:16px;font-weight:500}.instagram-contact small{display:block;color:#b9bbc3;font-size:14px;margin-top:6px;overflow-wrap:anywhere}.studio-instagram{display:flex;gap:18px;align-items:center;margin-top:30px;padding:24px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px;color:#a6a9b5}.studio-instagram>svg{flex-shrink:0;color:var(--red)}.studio-instagram strong{display:block;color:#eee;font-size:16px;font-weight:500;margin-top:9px}.studio-instagram:hover strong{color:var(--red)}html[data-motion=off] .drone-flight{display:none}@media(max-width:760px){.drone-flight{width:105px;filter:none}.drone-caption{display:none}.instagram-contact{padding:18px;gap:12px}.instagram-contact small{font-size:13px}.studio-instagram{align-items:flex-start;line-height:1.6}}@media(prefers-reduced-motion:reduce){.drone-flight{display:none}}
 .hero .drone-flight{position:absolute;left:auto;right:12%;top:2%;width:clamp(140px,11vw,190px);z-index:2;opacity:.72;transform:rotate(-4deg);filter:none;transition:none;pointer-events:none}@media(max-width:760px){.hero .drone-flight{display:none}}
 
 /* Focus changes affect only equipment imagery, never readable text. */
@@ -162,7 +162,10 @@ html[data-motion=off]{scroll-behavior:auto}html[data-motion=off] *,html[data-mot
 
 
 /* Small usability refinements; preserve the original cinematic layout. */
-.quick-quote{margin-top:10px;gap:14px;justify-content:center}
+.quick-quote{margin-top:10px;gap:14px;justify-content:center;max-width:100%;text-align:left}
+.quick-quote svg{flex:none}
+.quick-quote small{display:block;font-size:13px;line-height:1.4;margin-top:4px;font-weight:400}
+.quick-quote:focus-visible{outline:2px solid #fff;outline-offset:4px}
 .contact form{min-width:0}.contact-links span{min-width:0;overflow-wrap:anywhere}
 .form-note{font-size:14px}
 .service-body .text-link{min-height:44px;text-align:left}

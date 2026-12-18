@@ -9,5 +9,5 @@ export default function DroneFlight(){
  const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()});observer.observe(hero);const resize=new ResizeObserver(measure);resize.observe(hero);measure();window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',measure);window.addEventListener('gamma-motion',measure);document.addEventListener('visibilitychange',schedule);media.addEventListener('change',measure);
  return()=>{cancelAnimationFrame(frame);observer.disconnect();resize.disconnect();window.removeEventListener('scroll',schedule);window.removeEventListener('resize',measure);window.removeEventListener('gamma-motion',measure);document.removeEventListener('visibilitychange',schedule);media.removeEventListener('change',measure)};
  },[]);
- return <div ref={drone} className="drone-flight" aria-hidden="true"><img src="/images/drone.webp" alt="" width="900" height="600" decoding="async"/></div>;
+ return <div ref={drone} className="drone-flight" aria-hidden="true"/>;
 }
