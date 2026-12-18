@@ -14,15 +14,115 @@ const postTools=[
 ];
 function PostWorkspace(){return <div className="post-workspace"><figure className="post-figure"><img className="post-image" src="/images/postproduction-suite.webp" alt="Kurgu, renk ve ses çalışmalarını temsil eden sinematik post prodüksiyon çalışma ortamı" width="1200" height="800" loading="lazy" decoding="async"/><figcaption>POST PRODÜKSİYON / TEMSİLİ ÇALIŞMA ORTAMI</figcaption></figure><dl className="post-toolkit">{postTools.map(tool=><div key={tool.title}><dt>{tool.title}</dt><dd>{tool.detail}<span>{tool.tools}</span></dd></div>)}</dl></div>}
 export default function Equipment(){
- const root=useRef<HTMLElement>(null);const [active,setActive]=useState(0);const [linear,setLinear]=useState(false);
+ const root=useRef<HTMLElement>(null);
+ const [active,setActive]=useState(0);
+ const [mode,setMode]=useState<'desktop'|'stacked'|'still'|null>(null);
+ const linear=mode==='stacked'||mode==='still';
+
  useEffect(()=>{
- const node=root.current;if(!node)return;const sticky=node.querySelector<HTMLElement>('.equipment-stage')!;const panels=[...node.querySelectorAll<HTMLElement>('.equipment-panel')];const query=matchMedia('(max-width: 760px), (max-height: 650px), (prefers-reduced-motion: reduce)');let frame=0,last=-1,visible=false,linearMode=false,start=0,travel=1;
- const measure=()=>{linearMode=query.matches||document.documentElement.dataset.motion==='off';setLinear(linearMode);const inset=parseFloat(getComputedStyle(sticky).top)||0;start=scrollY+node.getBoundingClientRect().top-inset;travel=Math.max(1,node.offsetHeight-sticky.offsetHeight);tick()};
- const update=()=>{frame=0;if(linearMode||!visible||document.hidden)return;const p=Math.max(0,Math.min(1,(scrollY-start)/travel));node.style.setProperty('--progress',String(p));const raw=p*(scenes.length-1),base=Math.floor(raw),t=Math.max(0,Math.min(1,((raw-base)-.28)/.44));const stage=Math.min(scenes.length-1,base+t*t*(3-2*t)),next=Math.round(stage);if(next!==last){last=next;setActive(next)}panels.forEach((el,i)=>{const d=stage-i;el.style.setProperty('--distance',d.toFixed(4));const alpha=Math.max(0,1-Math.abs(d));el.style.setProperty('--alpha',String(alpha));el.style.setProperty('--copy-alpha',String(Math.max(0,Math.min(1,(alpha-.52)/.48))));el.style.setProperty('--focus-blur',alpha>.001&&alpha<.999?((1-alpha)*6).toFixed(2)+'px':'0px');el.style.visibility=Math.abs(d)>=1?'hidden':'visible'})};
- const tick=()=>{if(!frame&&visible&&!linearMode&&!document.hidden)frame=requestAnimationFrame(update)};const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;node.classList.toggle('in-view',visible);if(visible){measure();tick()}},{rootMargin:'100px'});observer.observe(node);const resize=new ResizeObserver(measure);resize.observe(node);measure();window.addEventListener('scroll',tick,{passive:true});window.addEventListener('resize',measure);window.addEventListener('gamma-motion',measure);document.addEventListener('visibilitychange',tick);query.addEventListener('change',measure);
- return()=>{cancelAnimationFrame(frame);observer.disconnect();resize.disconnect();window.removeEventListener('scroll',tick);window.removeEventListener('resize',measure);window.removeEventListener('gamma-motion',measure);document.removeEventListener('visibilitychange',tick);query.removeEventListener('change',measure)}
+   const compact=matchMedia('(max-width: 760px), (max-height: 650px)');
+   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+   const sync=()=>setMode(reduced.matches||document.documentElement.dataset.motion==='off'
+     ?'still':compact.matches?'stacked':'desktop');
+   sync();
+   compact.addEventListener('change',sync);
+   reduced.addEventListener('change',sync);
+   window.addEventListener('gamma-motion',sync);
+   return()=>{
+     compact.removeEventListener('change',sync);
+     reduced.removeEventListener('change',sync);
+     window.removeEventListener('gamma-motion',sync);
+   };
  },[]);
+
+ useEffect(()=>{
+   const node=root.current;
+   if(!node||!mode||mode==='still')return;
+   if(mode==='stacked'){
+     // Let native scrolling carry the text. Only the incoming image moves, once.
+     if(!('IntersectionObserver' in window)||!Element.prototype.animate)return;
+     const running=new Set<Animation>();
+     const observer=new IntersectionObserver(entries=>{
+       for(const entry of entries){
+         if(!entry.isIntersecting)continue;
+         observer.unobserve(entry.target);
+         // Leave restored positions and fast jumps fully visible.
+         if(document.hidden||entry.boundingClientRect.top<innerHeight*.55)continue;
+         const animation=entry.target.animate([
+           {opacity:.5,transform:'translateY(14px) scale(.975)'},
+           {opacity:1,transform:'translateY(0) scale(1)'}
+         ],{duration:480,easing:'cubic-bezier(.22,.75,.25,1)'});
+         running.add(animation);
+         animation.onfinish=()=>running.delete(animation);
+       }
+     },{rootMargin:'0px 0px 16px'});
+     node.querySelectorAll('.equipment-visual,.post-figure').forEach(el=>observer.observe(el));
+     return()=>{
+       observer.disconnect();
+       running.forEach(animation=>animation.cancel());
+     };
+   }
+
+   const sticky=node.querySelector<HTMLElement>('.equipment-stage')!;
+   const panels=[...node.querySelectorAll<HTMLElement>('.equipment-panel')];
+   let frame=0,last=-1,lastStage=-1,visible=false,start=0,travel=1;
+   const update=()=>{
+     frame=0;
+     if(!visible||document.hidden)return;
+     const p=Math.max(0,Math.min(1,(scrollY-start)/travel));
+     node.style.setProperty('--progress',String(p));
+     const raw=p*(scenes.length-1),base=Math.floor(raw);
+     const t=Math.max(0,Math.min(1,((raw-base)-.28)/.44));
+     const stage=Math.min(scenes.length-1,base+t*t*(3-2*t));
+     if(lastStage===stage)return;
+     lastStage=stage;
+     const next=Math.round(stage);
+     if(next!==last){last=next;setActive(next)}
+     panels.forEach((el,i)=>{
+       const d=stage-i;
+       if(Math.abs(d)>=1){
+         if(el.style.visibility!=='hidden')el.style.visibility='hidden';
+         return;
+       }
+       const alpha=1-Math.abs(d);
+       el.style.setProperty('--distance',d.toFixed(4));
+       el.style.setProperty('--alpha',String(alpha));
+       el.style.setProperty('--copy-alpha',String(Math.max(0,Math.min(1,(alpha-.52)/.48))));
+       el.style.setProperty('--focus-blur',alpha>.001&&alpha<.999?((1-alpha)*6).toFixed(2)+'px':'0px');
+       el.style.visibility='visible';
+     });
+   };
+   const tick=()=>{if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(update)};
+   const measure=()=>{
+     if(!visible)return;
+     const inset=parseFloat(getComputedStyle(sticky).top)||0;
+     start=scrollY+node.getBoundingClientRect().top-inset;
+     travel=Math.max(1,node.offsetHeight-sticky.offsetHeight);
+     tick();
+   };
+   const observer=new IntersectionObserver(entries=>{
+     visible=entries[entries.length-1].isIntersecting;
+     node.classList.toggle('in-view',visible);
+     measure();
+   },{rootMargin:'100px'});
+   observer.observe(node);
+   const resize=new ResizeObserver(measure);
+   resize.observe(node);
+   resize.observe(sticky);
+   window.addEventListener('scroll',tick,{passive:true});
+   window.addEventListener('resize',measure);
+   document.addEventListener('visibilitychange',measure);
+   return()=>{
+     cancelAnimationFrame(frame);
+     observer.disconnect();
+     resize.disconnect();
+     node.classList.remove('in-view');
+     window.removeEventListener('scroll',tick);
+     window.removeEventListener('resize',measure);
+     document.removeEventListener('visibilitychange',measure);
+   };
+ },[mode]);
  const jump=(i:number)=>{const el=root.current;if(!el)return;if(linear){el.querySelectorAll('.equipment-panel')[i]?.scrollIntoView({behavior:'auto'});return}const sticky=el.querySelector<HTMLElement>(".equipment-stage")!;const inset=parseFloat(getComputedStyle(sticky).top)||0;window.scrollTo({top:scrollY+el.getBoundingClientRect().top-inset+(el.offsetHeight-sticky.offsetHeight)*i/(scenes.length-1),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
- return <section ref={root} id="production" className={'equipment'+(linear?' linear':'')} aria-label="Çekimden post prodüksiyona: kadrajın arkasında"><div className="equipment-stage"><div className="scene-haze" aria-hidden="true"/><div className="depth-foreground" aria-hidden="true"/><div className="scene-heading"><p className="eyebrow">KADRAJIN ARKASINDA</p><span className="scene-counter">0{active+1} <i>/ 0{scenes.length}</i></span></div><div className="equipment-panels">{scenes.map((s,i)=><article className={'equipment-panel scene-'+i} key={s.label} style={{'--alpha':i===0?1:0,'--distance':-i} as React.CSSProperties} aria-hidden={!linear&&active!==i}><div className="equipment-copy"><p className="scene-label">0{i+1} — {s.label}</p><h2>{s.title}</h2><p className="scene-description">{s.copy}</p><span className="scene-spec">{s.spec}</span>{i===4&&<p className="post-method">Projelerimizi bu araçları aktif kullanarak, fikrin ihtiyacına göre işliyoruz.</p>}</div>{i===4?<PostWorkspace/>:<div className="equipment-visual"><div className="object-orbit" aria-hidden="true"/><img className="equipment-object" src={'/images/'+s.image} alt={s.alt} width="1200" height="1000" loading="lazy"/><span className="equipment-name">{s.name}</span></div>}</article>)}</div><div className="scene-footer"><div className="scene-nav">{scenes.map((s,i)=><button key={s.label} className={active===i?'active':''} onClick={()=>jump(i)} aria-current={active===i?'step':undefined}><span>0{i+1}</span>{s.label}</button>)}</div><a href="#portfolio" className="scene-skip">Vitrine geç ↓</a></div><p className="equipment-note">Işık ve ses ürünleri prodüksiyon yaklaşımını temsil eder. Ekipman seçimi projeye göre yapılır.</p></div></section>
+ return <section ref={root} id="production" className={'equipment'+(linear?' linear':'')} aria-label="Çekimden post prodüksiyona: kadrajın arkasında"><div className="equipment-stage"><div className="scene-haze" aria-hidden="true"/><div className="depth-foreground" aria-hidden="true"/><div className="scene-heading"><p className="eyebrow">KADRAJIN ARKASINDA</p><a className="services-shortcut" href="#services">Hizmetler ↓</a><span className="scene-counter">0{active+1} <i>/ 0{scenes.length}</i></span></div><div className="equipment-panels">{scenes.map((s,i)=><article className={'equipment-panel scene-'+i} key={s.label} style={{'--alpha':i===0?1:0,'--distance':-i} as React.CSSProperties} aria-hidden={!linear&&active!==i}><div className="equipment-copy"><p className="scene-label">0{i+1} — {s.label}</p><h2>{s.title}</h2><p className="scene-description">{s.copy}</p><span className="scene-spec">{s.spec}</span>{i===4&&<p className="post-method">Projelerimizi bu araçları aktif kullanarak, fikrin ihtiyacına göre işliyoruz.</p>}</div>{i===4?<PostWorkspace/>:<div className="equipment-visual"><div className="object-orbit" aria-hidden="true"/><img className="equipment-object" src={'/images/'+s.image} alt={s.alt} width="1200" height="1000" loading="lazy"/><span className="equipment-name">{s.name}</span></div>}</article>)}</div><div className="scene-footer"><div className="scene-nav">{scenes.map((s,i)=><button key={s.label} className={active===i?'active':''} onClick={()=>jump(i)} aria-current={active===i?'step':undefined}><span>0{i+1}</span>{s.label}</button>)}</div><a href="#portfolio" className="scene-skip">Vitrine geç ↓</a></div><p className="equipment-note">Işık ve ses ürünleri prodüksiyon yaklaşımını temsil eder. Ekipman seçimi projeye göre yapılır.</p></div></section>
 }
 
