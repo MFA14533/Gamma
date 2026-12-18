@@ -223,10 +223,23 @@ nav .motion-control,.services-shortcut {display:none}
 .equipment.linear .equipment-visual {grid-template-rows:minmax(0,1fr)}
 .equipment.linear .equipment-object {object-fit:contain}
 @media(min-width:761px) {
-  .hero-bottom {bottom:76px;padding-top:10px;align-items:center}
+  .hero-bottom {bottom:78px;padding-top:10px;align-items:center}
   .hero-bottom a {min-height:30px}
   .hero-bottom>span {font-size:clamp(10px,1vw,12px)}
   .hero-equipment-caption {bottom:20%}
+  .equipment:not(.linear) .equipment-note {
+    left:max(7%,192px);right:max(7%,245px);max-width:none;
+    font-size:clamp(11px,1vw,12px);line-height:1.45;bottom:19px
+  }
+  .equipment:not(.linear) .scene-footer {bottom:clamp(62px,8.6svh,112px)}
+}
+@media(min-width:761px) and (max-height:850px) {
+  .hero-content {padding-bottom:110px}
+}
+@media(min-width:761px) and (max-width:970px) {
+  .scene-2 .equipment-copy h2 {font-size:clamp(53px,7.6vw,70px)}
+  .ribbon {gap:16px;font-size:19px;letter-spacing:.06em}
+  .hero-equipment-caption {font-size:10px}
 }
 .process-rail {touch-action:pan-x pan-y pinch-zoom}
 .process-status {white-space:nowrap}
