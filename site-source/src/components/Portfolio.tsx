@@ -62,7 +62,7 @@ export default function Portfolio({onPick}: {onPick:(service:string)=>void}) {
         <h2 id="showcase-title">Stüdyo <span>seçkisi.</span></h2>
       </div>
       <div className="showcase-intro">
-        <p>Kısa filmimizin fragmanını ve Elazığ’da Sun Brothers Pizza için çektiğimiz videoyu izleyin.</p>
+        <p>Bir kısa film, bir ürün videosu ve bir bilim insanının hikâyesi.</p>
         <a className="work-link" href="https://www.instagram.com/gamma_productions03/" target="_blank" rel="noopener noreferrer">
           Instagram’da diğer işlerimiz <ArrowUpRight size={17}/>
         </a>
@@ -86,15 +86,24 @@ export default function Portfolio({onPick}: {onPick:(service:string)=>void}) {
     <div className="film-footer"><a href="#services" className="text-link">Hizmetlerimizi inceleyin <ArrowDown size={17}/></a></div>
     <dialog className="film-player" id="film-player" ref={player} aria-labelledby="film-title" aria-describedby="film-description"
       onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===player.current)close()}}>
-      {film && <div className={'film-box '+(film.height>film.width?'vertical':'wide')}>
+      {film && <div className={'film-box '+(film.height>film.width?'vertical':'wide')+('fullUrl' in film?' with-full-film':'')}>
         <div className="film-bar"><h3 id="film-title">{film.title}</h3><span>{film.size} · {film.time}</span>
           <button type="button" className="process-close" aria-label="Filmi kapat" autoFocus onClick={close}><X size={20}/></button>
         </div>
         {failed ? <div className="film-error">Video burada oynatılamadı. <a href={film.url} target="_blank" rel="noopener noreferrer">Filmi ayrı sekmede açın ↗</a></div> :
           <video ref={video} src={film.url} autoPlay playsInline controls poster={film.poster}
-            width={film.width} height={film.height} onError={()=>setFailed(true)} aria-label={film.title+' — '+film.type} />}
+            width={film.width} height={film.height} onError={()=>setFailed(true)} aria-label={film.title+' — '+film.type}>
+            {'captions' in film && <track kind="captions" src={film.captions} srcLang="tr" label="Türkçe"/>}
+          </video>}
         <div className="film-details">
-          <p id="film-description">{film.description}</p>
+          <div>
+            <p id="film-description">{film.description}</p>
+            {'fullUrl' in film && <a className="film-full" href={film.fullUrl} target="_blank" rel="noopener noreferrer"
+              aria-label={'Belgeselin tamamını Google Drive’da yeni sekmede izle, '+durationLabel(film.fullTime)}
+              onClick={()=>video.current?.pause()}>
+              Belgeselin tamamını izle <span>{film.fullTime}</span><ArrowUpRight size={16} aria-hidden="true"/>
+            </a>}
+          </div>
           <button className="text-link" type="button" onClick={()=>{close();onPick(film.service)}}>Benzer bir proje konuşalım <ArrowUpRight size={17}/></button>
         </div>
       </div>}

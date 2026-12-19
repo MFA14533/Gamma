@@ -24,5 +24,21 @@ export const films = [
     poster: '/media/sun-brothers.webp',
     description: 'Dilimler kayboluyor, malzemeler markanın adını yazıyor.',
     service: 'Sosyal Medya Videosu'
+  },
+  {
+    title: 'Fahrettin Yakuphanoğlu',
+    type: 'Belgeselden kesit',
+    format: 'Yatay',
+    size: '16:9',
+    time: '00:48',
+    width: 1280,
+    height: 720,
+    url: '/media/fahrettin-yakuphanoglu.mp4',
+    poster: '/media/fahrettin-yakuphanoglu.webp',
+    captions: '/media/fahrettin-yakuphanoglu.tr.vtt',
+    fullUrl: 'https://drive.google.com/file/d/1rlRlk4q6JUUYkRvDhtuvasTAv4QFsfvy/view?usp=drivesdk',
+    fullTime: '21:46',
+    description: 'Fahrettin Yakuphanoğlu, laboratuvardan kendi şirketini kurmaya uzanan yolculuğunu anlatıyor.',
+    service: 'Kurumsal Tanıtım Filmi'
   }
 ] as const;
