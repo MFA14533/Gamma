@@ -1,11 +1,16 @@
 import {useEffect, useRef, useState} from 'react';
 import {ArrowDown, ArrowUpRight, Play, X} from 'lucide-react';
-import {studies} from '../data/portfolio.ts';
+import {films} from '../data/portfolio.ts';
 
-type Study = typeof studies[number];
+type Film = typeof films[number];
+
+function durationLabel(time:string) {
+  const [minutes,seconds]=time.split(':').map(Number);
+  return [minutes && minutes+' dakika', seconds && seconds+' saniye'].filter(Boolean).join(' ');
+}
 
 export default function Portfolio({onPick}: {onPick:(service:string)=>void}) {
-  const [film,setFilm] = useState<Study|null>(null);
+  const [film,setFilm] = useState<Film|null>(null);
   const [failed,setFailed] = useState(false);
   const player = useRef<HTMLDialogElement>(null);
   const grid = useRef<HTMLDivElement>(null);
@@ -57,15 +62,15 @@ export default function Portfolio({onPick}: {onPick:(service:string)=>void}) {
         <h2 id="showcase-title">Stüdyo <span>seçkisi.</span></h2>
       </div>
       <div className="showcase-intro">
-        <p>Bir güneş tutulması, bir ses dalgası. İki kısa filmde ışığın hareketini izleyin.</p>
+        <p>Kısa filmimizin fragmanını ve Elazığ’da Sun Brothers Pizza için çektiğimiz videoyu izleyin.</p>
         <a className="work-link" href="https://www.instagram.com/gamma_productions03/" target="_blank" rel="noopener noreferrer">
           Instagram’da diğer işlerimiz <ArrowUpRight size={17}/>
         </a>
       </div>
     </div>
     <div className="film-strip" ref={grid}>
-      {studies.map(work=><button type="button" className={'film-frame '+(work.height>work.width?'vertical':'wide')} key={work.title}
-        aria-label={work.title+' filmini izle, '+work.format+' format, '+Number(work.time.slice(-2))+' saniye'} aria-haspopup="dialog" aria-controls="film-player"
+      {films.map(work=><button type="button" className={'film-frame '+(work.height>work.width?'vertical':'wide')} key={work.title}
+        aria-label={work.title+' — '+work.type+' izle, '+work.format+' format, '+durationLabel(work.time)} aria-haspopup="dialog" aria-controls="film-player"
         onClick={e=>{trigger.current=e.currentTarget;setFailed(false);setFilm(work)}}>
         <span className="film-poster">
           <img src={work.poster} alt="" width={work.width} height={work.height} loading="lazy" decoding="async"/>
@@ -86,8 +91,8 @@ export default function Portfolio({onPick}: {onPick:(service:string)=>void}) {
           <button type="button" className="process-close" aria-label="Filmi kapat" autoFocus onClick={close}><X size={20}/></button>
         </div>
         {failed ? <div className="film-error">Video burada oynatılamadı. <a href={film.url} target="_blank" rel="noopener noreferrer">Filmi ayrı sekmede açın ↗</a></div> :
-          <video ref={video} src={film.url} autoPlay playsInline muted controls poster={film.poster}
-            width={film.width} height={film.height} onError={()=>setFailed(true)} aria-label={film.title+' sessiz tasarım filmi'} />}
+          <video ref={video} src={film.url} autoPlay playsInline controls poster={film.poster}
+            width={film.width} height={film.height} onError={()=>setFailed(true)} aria-label={film.title+' — '+film.type} />}
         <div className="film-details">
           <p id="film-description">{film.description}</p>
           <button className="text-link" type="button" onClick={()=>{close();onPick(film.service)}}>Benzer bir proje konuşalım <ArrowUpRight size={17}/></button>

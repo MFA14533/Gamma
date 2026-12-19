@@ -1,28 +1,28 @@
-export const studies = [
+export const films = [
   {
-    title: 'Kızıl Ufuk',
-    type: 'Görsel efekt',
+    title: 'Sonsuz Döngü',
+    type: 'Kısa film fragmanı',
     format: 'Yatay',
     size: '16:9',
-    time: '00:08',
+    time: '00:30',
     width: 1280,
     height: 720,
-    url: '/media/ufuk.mp4',
-    poster: '/media/ufuk.webp',
-    description: 'Bir tutulma anı. Zirveler arasından yükselen halkanın kenarında bir ışık beliriyor.',
+    url: '/media/sonsuz-dongu.mp4',
+    poster: '/media/sonsuz-dongu.webp',
+    description: 'Bir bildirim, bir sipariş, bir kapı zili. Aynı gün kaç kez yaşanabilir?',
     service: 'Yaratıcı Prodüksiyon'
   },
   {
-    title: 'Frekans',
-    type: 'Hareketli grafik',
+    title: 'Sun Brothers',
+    type: 'Ürün videosu',
     format: 'Dikey',
     size: '9:16',
-    time: '00:06',
-    width: 576,
-    height: 1024,
-    url: '/media/frekans.mp4',
-    poster: '/media/frekans.webp',
-    description: 'Ses dalgalarından ilham alan kızıl ışık çizgileri, dikey kadrajda birbirine karışıyor.',
+    time: '00:32',
+    width: 720,
+    height: 1280,
+    url: '/media/sun-brothers.mp4',
+    poster: '/media/sun-brothers.webp',
+    description: 'Dilimler kayboluyor, malzemeler markanın adını yazıyor.',
     service: 'Sosyal Medya Videosu'
   }
 ] as const;

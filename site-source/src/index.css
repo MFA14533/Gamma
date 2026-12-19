@@ -464,7 +464,7 @@ nav .motion-control,.services-shortcut {display:none}
 @media(prefers-reduced-motion:reduce) {
   .scene-preview,.scene-preview svg {transition:none}
 }
-/* Selected motion studies. The same poster becomes the native video player on demand. */
+/* The portfolio loads each film only when the visitor opens its poster. */
 .showcase {
   background:radial-gradient(ellipse at 12% 66%,#421a181e,transparent 55%),#090a0c;
   padding-block:clamp(48px,7svh,88px) clamp(36px,5vw,76px)
@@ -492,6 +492,8 @@ nav .motion-control,.services-shortcut {display:none}
 .film-info strong,.film-bar h3 {font:500 clamp(32px,3.2vw,58px)/1 'Barlow Condensed',sans-serif;letter-spacing:-.015em}
 .film-meta {display:flex;align-items:center;gap:10px;color:#d5d5d9;font:400 12px/1.45 'IBM Plex Mono',monospace}
 .film-meta i {height:3px;width:3px;border-radius:50%;background:var(--red)}
+.film-frame.vertical .film-meta {flex-wrap:wrap}
+.film-frame.vertical .film-info strong {text-wrap:balance}
 .film-note {display:none}
 .film-play {
   position:absolute;right:20px;top:20px;display:grid;place-items:center;
@@ -611,7 +613,6 @@ nav .motion-control,.services-shortcut {display:none}
   .film-frame.vertical .film-info {position:static;padding:15px 14px 15px 0;gap:10px}
   .film-frame.vertical .film-play {top:auto;bottom:12px;left:12px}
   .film-meta {font-size:11px;gap:6px}
-  .film-frame.vertical .film-meta {flex-wrap:wrap}
   .vertical .film-note {display:block;font-size:14px;line-height:1.55;color:#c1c0c6}
   .film-details {display:block;padding:12px 15px}
   .film-details button {margin-top:6px}
