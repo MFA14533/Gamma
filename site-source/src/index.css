@@ -354,3 +354,285 @@ nav .motion-control,.services-shortcut {display:none}
   .process-dots span,.floating-contact,nav,.motion-control {transition:none}
   .reading-progress {animation:none}
 }
+/* A single set preview for the active desktop shot, or one per stacked scene. */
+.scene-preview {
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  width:fit-content;min-height:44px;padding:0 16px;pointer-events:auto;
+  color:#f4f4f5;font:500 14px/1.35 Inter,Arial,sans-serif;
+  background:#15171f99;border:1px solid #ffffff30;border-radius:24px;
+  touch-action:manipulation;transition:border-color .2s,background-color .2s;
+}
+.scene-preview svg {color:#f17870;transition:transform .22s ease}
+.scene-preview:focus-visible {outline:2px solid #f3867a;outline-offset:3px}
+@media(hover:hover) {
+  .scene-preview:hover {border-color:#ef817899;background-color:#a7352c24}
+  .scene-preview:hover svg {transform:translate(2px,-2px)}
+}
+.equipment .scene-heading>.scene-preview {margin-inline:auto 24px}
+.equipment.linear .scene-preview {margin-top:16px}
+.equipment.linear .scene-3 .scene-preview {margin-top:0}
+.equipment .scene-nav button:not(.active) {color:#a6a8b2}
+.equipment .scene-nav button:not(.active) span {color:#92949e}
+.equipment .scene-skip {color:#e3e4e7}
+.equipment .scene-heading .eyebrow {max-width:none}
+@media(max-width:760px) {
+  .scene-heading>.scene-preview {display:none}
+  .equipment .scene-heading .eyebrow {font-size:clamp(10px,2.95vw,12px);letter-spacing:.055em;gap:8px}
+  .equipment .scene-heading .eyebrow:before {width:16px}
+  .equipment.linear .equipment-panel {padding-bottom:32px;margin-bottom:22px}
+  .equipment.linear .scene-4 {padding-block:20px 32px}
+}
+@media(min-width:761px) and (max-width:1000px) {
+  .equipment .scene-nav {gap:clamp(9px,1.3vw,13px)}
+  .equipment .scene-nav button {font-size:11px;letter-spacing:.02em}
+  .equipment .scene-skip {font-size:13px}
+}
+@media(min-width:761px) and (max-height:820px) {
+  .equipment:not(.linear) .scene-heading {top:3.5%}
+  .equipment:not(.linear) .equipment-panel {padding-block:76px 118px}
+  .equipment:not(.linear) .scene-label {margin-bottom:12px}
+  .equipment:not(.linear) .scene-description {margin-block:14px;line-height:1.65}
+  .equipment:not(.linear) .scene-3 .scene-description,.equipment:not(.linear) .scene-3 .scene-label {margin:0}
+  .equipment:not(.linear) .scene-spec {padding-top:12px}
+  .equipment:not(.linear) .equipment-object {max-height:calc(100svh - 280px)}
+  .equipment:not(.linear) .post-image {height:clamp(125px,calc(100svh - 580px),174px)}
+}
+@media(min-width:761px) and (max-width:1000px) and (max-height:820px) {
+  .equipment:not(.linear) .equipment-copy h2 {font-size:clamp(48px,6.45vw,60px)}
+  .equipment:not(.linear) .scene-description {font-size:15px}
+  .equipment:not(.linear) .post-toolkit {gap:8px 12px;margin-top:10px}
+  .equipment:not(.linear) .post-toolkit dd,.equipment:not(.linear) .post-toolkit dd span {font-size:13px;line-height:1.32}
+  .equipment:not(.linear) .post-method {font-size:13px;line-height:1.45}
+}
+
+/* Separate the sharp copy from the lens transition. Keep only the two active shots promoted. */
+@media(min-width:761px) and (prefers-reduced-motion:no-preference) {
+  .equipment:not(.linear) .equipment-panel {
+    opacity:1;--drift:calc(var(--progress,0) * 4 - var(--scene-index,0));
+  }
+  .equipment.in-view:not(.linear) .equipment-panel,
+  .equipment.in-view:not(.linear) .equipment-panel:not(.stage-on) .equipment-object {will-change:auto}
+  .equipment:not(.linear) .equipment-copy {transform:translate3d(0,calc(var(--distance,0) * -14px),0)}
+  .equipment:not(.linear) .equipment-visual,
+  .equipment:not(.linear) .post-figure {opacity:var(--alpha,0)}
+  .equipment:not(.linear) .stage-on .equipment-visual,
+  .equipment:not(.linear) .stage-on .post-figure {will-change:opacity}
+  .equipment:not(.linear) .stage-on .equipment-object {
+    transform:translate3d(calc(var(--distance,0) * 4vw),calc(var(--distance,0) * -4svh),0)
+      rotate(calc(var(--distance,0) * 5deg - 6deg)) scale(calc(1 + var(--drift) * .072));
+  }
+  .equipment:not(.linear) .scene-1.stage-on .equipment-object {
+    transform:translate3d(calc(var(--distance,0) * -4vw),calc(var(--distance,0) * 3svh),0)
+      rotate(calc(var(--distance,0) * -5deg + 8deg)) scale(calc(1 + var(--drift) * .068));
+  }
+  .equipment:not(.linear) .scene-2.stage-on .equipment-object {
+    transform:translate3d(calc(var(--distance,0) * 4vw),calc(var(--distance,0) * -3svh),0)
+      rotate(calc(var(--distance,0) * 6deg - 16deg)) scale(calc(1 + var(--drift) * .065));
+  }
+  .equipment:not(.linear) .scene-3.stage-on .equipment-object {
+    transform:translate3d(calc(var(--distance,0) * -3vw),calc(var(--distance,0) * 1svh),0)
+      rotate(calc(var(--distance,0) * 2deg)) scale(calc(1 + var(--drift) * .045));
+  }
+  .equipment:not(.linear) .stage-on .object-orbit {
+    transform:translate3d(calc(var(--drift) * -24px),calc(var(--drift) * 14px),0)
+      rotateX(20deg) rotateY(-20deg) scale(calc(1 - var(--drift) * .048));
+  }
+}
+
+/* Scroll-linked, compositor-friendly movement on phones. No wheel or touch interception. */
+@supports (animation-timeline:view()) and (animation-range:entry 0% cover 80%) {
+  @media(prefers-reduced-motion:no-preference) {
+    html:not([data-motion=off]) .equipment.linear .equipment-visual,
+    html:not([data-motion=off]) .equipment.linear .post-figure {
+      animation:gamma-stage-in linear both;animation-timeline:view();animation-range:entry 0% cover 85%;
+    }
+    html:not([data-motion=off]) .equipment.linear .object-orbit {
+      animation:gamma-ring-depth linear both;animation-timeline:view();animation-range:entry 0% cover 85%;
+    }
+    @keyframes gamma-stage-in {
+      0% {opacity:.66;transform:translate3d(0,14px,0) scale(.97)}
+      30% {opacity:1;transform:translate3d(0,3px,0) scale(.994)}
+      60% {opacity:1;transform:translate3d(0,0,0) scale(1)}
+      100% {opacity:1;transform:translate3d(0,-6px,0) scale(1.008)}
+    }
+    @keyframes gamma-ring-depth {
+      from {translate:0 -12px;scale:1.06}
+      to {translate:0 12px;scale:.97}
+    }
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .scene-preview,.scene-preview svg {transition:none}
+}
+/* Selected motion studies. The same poster becomes the native video player on demand. */
+.showcase {
+  background:radial-gradient(ellipse at 12% 66%,#421a181e,transparent 55%),#090a0c;
+  padding-block:clamp(48px,7svh,88px) clamp(36px,5vw,76px)
+}
+.showcase .section-heading {margin-bottom:clamp(22px,3.6svh,42px)}
+.showcase .eyebrow {margin-bottom:15px}
+.showcase-intro {max-width:355px;font-size:15px;line-height:1.6;color:#babac3}
+.showcase-intro p {margin:0}
+.showcase-intro .work-link {margin:0;min-height:40px}
+.film-strip {display:grid;grid-template-columns:minmax(0,256fr) minmax(0,81fr);gap:clamp(12px,1.35vw,26px)}
+.film-frame {
+  position:relative;isolation:isolate;display:block;overflow:hidden;outline-offset:5px;
+  border:none;background:#141315;text-align:left;padding:0;cursor:pointer;border-radius:10px;color:white;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation
+}
+.film-frame.wide {aspect-ratio:16/9;width:100%}
+.film-poster,.film-poster:after,.film-poster img {position:absolute;inset:0;width:100%;height:100%}
+.film-poster {overflow:hidden;z-index:-1}
+.film-poster img {object-fit:cover;transition:transform 1s cubic-bezier(.17,.74,.23,1)}
+.film-poster:after {
+  content:'';background:linear-gradient(to top,#040508ed,transparent 42%);
+  box-shadow:inset 0 0 0 1px #ffffff14;border-radius:inherit
+}
+.film-info {display:grid;position:absolute;left:clamp(18px,2.1vw,40px);right:12px;bottom:clamp(20px,2.1vw,38px);gap:9px}
+.film-info strong,.film-bar h3 {font:500 clamp(32px,3.2vw,58px)/1 'Barlow Condensed',sans-serif;letter-spacing:-.015em}
+.film-meta {display:flex;align-items:center;gap:10px;color:#d5d5d9;font:400 12px/1.45 'IBM Plex Mono',monospace}
+.film-meta i {height:3px;width:3px;border-radius:50%;background:var(--red)}
+.film-note {display:none}
+.film-play {
+  position:absolute;right:20px;top:20px;display:grid;place-items:center;
+  width:52px;height:52px;border:1px solid #ffffff70;border-radius:50%;color:#fff;
+  background:#07080b73;transition:background-color .25s,border-color .25s,transform .25s
+}
+.film-play svg {margin-left:3px}
+.film-frame:focus-visible {outline:2px solid #f7857b}
+.film-footer,.follow-stage {display:flex;justify-content:flex-end;margin-top:18px}
+.film-footer a,.follow-stage a {min-height:44px;color:#eeedf1}
+.film-footer a svg,.follow-stage a svg,.film-details button svg {color:#ff7164}
+.film-footer a:hover,.follow-stage a:hover,.film-details button:hover {text-decoration:underline;text-underline-offset:5px}
+@media(hover:hover) and (pointer:fine) {
+  .film-frame:hover .film-play,.film-frame:focus-visible .film-play {background:#c73126;border-color:#ef483b;transform:scale(1.07)}
+  .film-frame:hover img {transform:scale(1.045)}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .film-strip.revealed .film-frame {animation:frame-in .68s cubic-bezier(.19,.76,.22,1) both}
+  .film-strip.revealed .film-frame.vertical {animation-delay:.075s}
+  @keyframes frame-in {from {opacity:.32;transform:translateY(20px) scale(.987)}to{opacity:1;transform:none}}
+}
+.film-player {
+  padding:0;border:1px solid #ffffff20;max-height:calc(100svh - 24px);max-width:calc(100% - 24px);
+  margin:auto;overflow:auto;color:#f5f4f3;background:#101114;border-radius:14px;overscroll-behavior:contain
+}
+.film-player::backdrop {background:#020306ec}
+.film-player[open] {animation:dialog-in .23s ease-out}
+.film-box {width:min(1100px,calc(100vw - 32px),max(490px,calc((100svh - 168px) * 1.7778)));max-width:100%}
+.film-box.vertical {width:min(440px,calc(100vw - 32px))}
+.film-player video {display:block;width:100%;height:auto;object-fit:contain;background:#030405;max-height:calc(100svh - 182px);min-height:160px}
+.film-bar,.film-details {display:flex;align-items:center;gap:16px;padding:12px 22px}
+.film-bar {position:sticky;top:0;background:#101114;z-index:2}
+.film-bar h3 {margin:0;font-size:27px}
+.film-bar span {font:12px 'IBM Plex Mono',monospace;color:#b8b9bf}
+.film-bar button {margin-left:auto}
+.film-details {padding-block:14px;justify-content:space-between}
+.film-details p,.film-error {font-size:14px;color:#c0c1c6;line-height:1.6;margin:0;max-width:580px}
+.film-details button {background:none;border:0;color:#fff;padding:0;min-height:44px;flex-shrink:0;gap:8px}
+.vertical .film-details {display:block}
+.vertical .film-details button {margin-top:5px}
+.film-error {padding:25px}
+.film-error a {color:#fff;text-decoration:underline}
+
+/* Each service has one image, revealed by pointer, keyboard or disclosure. */
+.service-list details {isolation:isolate;position:relative}
+.service-picture {
+  position:absolute;inset:0 0 0 37%;overflow:hidden;z-index:-1;pointer-events:none;opacity:0;
+  background:#0a0b0f;transition:opacity .38s ease;
+  mask-image:linear-gradient(90deg,transparent,#0009 32%,black 62%)
+}
+.service-picture img {display:block;width:100%;height:100%;object-fit:cover;object-position:50% 51%;transform:scale(1.055);transition:transform .78s cubic-bezier(.19,.7,.2,1),filter .6s}
+.service-picture:after {content:'';position:absolute;inset:0;background:linear-gradient(90deg,#060709a6,#06070926 60%),linear-gradient(175deg,#03040698,transparent 68%)}
+.service-list details:nth-child(2) img {object-position:50% 59%}
+.service-list details:nth-child(4) img {object-position:50% 61%}
+.service-list details:nth-child(5) img {filter:grayscale(.9)}
+.service-list details[open]:nth-child(5) img {filter:grayscale(0)}
+.service-list details[open] .service-picture,.service-list summary:focus-visible .service-picture {opacity:1}
+.service-list details[open] .service-picture img,.service-list summary:focus-visible img {transform:scale(1)}
+.service-list summary:focus-visible {outline:2px solid #f37d73;outline-offset:4px}
+.service-list details[open] .service-tag,.service-list summary:focus-visible .service-tag {color:#f5f4f2;text-shadow:0 1px 6px #000}
+.service-list details[open] .service-body {color:#cfced2}
+.service-list .service-body {grid-template-columns:1fr;gap:15px;padding-right:44%}
+.service-body .text-link svg {color:#ff7468}
+.service-list .service-body .service-items {color:#bfbdc2;margin-bottom:8px}
+@media(hover:hover) and (pointer:fine) {
+  .service-list summary:hover .service-picture {opacity:.95}
+  .service-list summary:hover .service-picture img {transform:scale(1)}
+  .service-list summary:hover .service-tag {color:#fff;text-shadow:0 1px 6px #000}
+  .service-list summary:hover h3 {color:#ff766a}
+}
+@media(min-width:761px) and (max-width:1050px){
+  .film-meta {font-size:11px;gap:5px}
+  .film-info {left:12px}
+  .film-play {right:12px;top:12px;width:44px;height:44px}
+  .service-list .service-body {padding-left:18px;padding-right:38%}
+  .service-list h3 {font-size:clamp(29px,3.65vw,39px)}
+  .service-tag {font-size:11px}
+  header {padding-inline:3%}
+  header nav {gap:clamp(10px,1.4vw,16px);font-size:13px}
+  header .nav-contact {gap:6px;padding-left:12px}
+  .brand {font-size:21px;gap:8px}
+  .brand img {width:41px}
+  .brand small {letter-spacing:3px}
+  .showcase-intro {max-width:310px}
+}
+@media(min-width:761px) {
+  .hero-actions .text-link {min-width:100px}
+  .equipment:not(.linear) .equipment-note {right:max(7%,290px)}
+  .hero-equipment-caption {color:#d3d3d7;text-shadow:0 2px 6px #050508}
+}
+@media(max-width:760px) {
+  .showcase {padding-top:45px;padding-bottom:38px}
+  .showcase .section-heading {margin-bottom:18px}
+  .showcase .eyebrow {margin-bottom:12px}
+  .showcase-intro {margin-top:14px;font-size:14px;max-width:390px}
+  .showcase-intro .work-link {min-height:44px}
+  .film-strip {display:flex;flex-direction:column;gap:15px}
+  .film-info strong {font-size:clamp(29px,7.6vw,38px)}
+  .film-info {gap:5px;left:15px;bottom:14px}
+  .film-play {width:44px;height:44px;top:12px;right:12px}
+  .film-frame.vertical {
+    display:grid;grid-template-columns:40% 1fr;gap:18px;align-items:center;
+    background:linear-gradient(115deg,#1f1416,#100f12);border:1px solid #ffffff12
+  }
+  .film-frame.vertical .film-poster {position:relative;aspect-ratio:9/16}
+  .film-frame.vertical .film-poster:after {background:none}
+  .film-frame.vertical .film-info {position:static;padding:15px 14px 15px 0;gap:10px}
+  .film-frame.vertical .film-play {top:auto;bottom:12px;left:12px}
+  .film-meta {font-size:11px;gap:6px}
+  .film-frame.vertical .film-meta {flex-wrap:wrap}
+  .vertical .film-note {display:block;font-size:14px;line-height:1.55;color:#c1c0c6}
+  .film-details {display:block;padding:12px 15px}
+  .film-details button {margin-top:6px}
+  .film-player .film-bar {padding:8px 12px;gap:9px}
+  .film-bar h3 {font-size:23px}
+  .film-bar span {font-size:10px}
+  .film-footer,.follow-stage {margin-top:10px}
+  .film-footer .text-link,.follow-stage .text-link {margin-right:46px}
+  .service-list .service-body {padding:16px 0 25px;gap:14px}
+  .service-list summary {position:relative;min-height:94px;isolation:isolate;transition:padding .23s ease}
+  .service-picture {inset:0;mask-image:linear-gradient(90deg,transparent,#0009 35%,#000)}
+  .service-picture:after {background:linear-gradient(90deg,#08090be0,#08090b24),linear-gradient(0deg,#060708cc,transparent 90%)}
+  .service-list details[open] summary {padding:56px 8px 22px}
+  .service-list details[open] summary h3 {color:#fff;text-shadow:0 2px 5px #0009}
+  .service-list .plus {color:#ff786b}
+  .hero-bottom>span {max-width:50%}
+  .hero-bottom a {font-size:11px}
+  .hero-actions {gap:6px 18px}
+  .hero-actions .text-link {gap:6px}
+  .contact h2 {font-size:clamp(40px,12vw,58px)}
+  .quick-quote {padding-inline:12px}
+}
+@media(max-width:370px) {
+  .film-frame.vertical {gap:12px}
+  .vertical .film-note {font-size:13px;line-height:1.45}
+  .film-frame.vertical .film-meta i,.film-frame.vertical .film-note {display:none}
+  .film-frame.vertical .film-meta {flex-direction:column;align-items:flex-start}
+  .hero-bottom a {font-size:10px}
+  .hero-bottom>span {font-size:10px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .film-player[open],.film-poster img,.film-play,.service-picture,.service-picture img,.service-list summary {animation:none;transition:none}
+  .film-frame:hover img,.service-picture img {transform:none}
+}

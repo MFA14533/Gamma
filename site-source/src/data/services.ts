@@ -1,8 +1,68 @@
 export const services = [
-  {title:'Reklam Filmi',tag:'MARKANIZIN HİKÂYESİ',text:'Ürününüzü ve markanızın değerini akılda kalan bir hikâyeyle anlatın. Konseptten çekime, kurgudan son teslimata kadar filminizin görsel dilini birlikte kuruyoruz.',items:['Konsept geliştirme','Ürün filmi','Marka hikâyesi']},
-  {title:'Kurumsal Tanıtım Filmi',tag:'İŞİNİZİ GÖRÜNÜR KILIN',text:'İnsanlarınızı, üretiminizi ve vizyonunuzu görünür kılın. Şirket tanıtımı, röportaj ve kurumsal belgesel çekimlerini hedef kitlenize uygun bir anlatıyla planlıyoruz.',items:['Şirket tanıtımı','Röportaj','Kurumsal belgesel']},
-  {title:'Drone Çekimi',tag:'BAKIŞ AÇINIZI GENİŞLETİN',text:'Mekânınızın ölçeğini ve çevresinin karakterini havadan gösterin. Sinematik planları konuma, hava koşullarına ve çekim için gereken izinlere göre hazırlıyoruz.',items:['Hava çekimi','Mekân tanıtımı','Sinematik planlar']},
-  {title:'Sosyal Medya Videosu',tag:'HER MECRAYA UYGUN ANLATI',text:'Instagram, TikTok ve YouTube için ilk kareden mesajı net içerikler üretin. Reels, dikey ve yatay kurguları markanızın görsel diliyle hazırlıyoruz.',items:['Reels ve kısa video','Dikey / yatay kurgu','Platforma uygun teslim']},
-  {title:'Kurgu & Renk Düzenleme',tag:'HİKÂYENİN SON DOKUNUŞU',text:'Çekimlerinizi ritmi ve duygusu olan bir filme dönüştürün. Video kurgu, DaVinci Resolve Studio ile renk düzenleme ve ses tasarımını aynı anlatıda buluşturuyoruz.',items:['Video kurgu','Color grading','Ses tasarımı ve miks']},
-  {title:'Yaratıcı Prodüksiyon',tag:'FİKİRDEN YAYINA',text:'Fikrinize uygun bir üretim yolu tasarlayalım. Kısa film, hareketli grafik, sahne arkası ve canlı yayın projelerinde yaratıcı planlamadan yayına kadar birlikte çalışıyoruz.',items:['Kısa film ve motion tasarım','Sahne arkası','Canlı yayın']},
+  {
+    "title": "Reklam Filmi",
+    "tag": "ÜRÜN VE MARKA",
+    "image": "product.webp",
+    "text": "Ürününüzü hangi özelliğiyle hatırlasınlar? Bu fikri kısa bir senaryoya dönüştürüyor, ürünü ışık ve yakın planlarla öne çıkarıyoruz. Filmi yayınlayacağınız mecraya göre farklı sürelerde hazırlıyoruz.",
+    "items": [
+      "Konsept ve senaryo",
+      "Ürün çekimi",
+      "Marka filmi"
+    ]
+  },
+  {
+    "title": "Kurumsal Tanıtım Filmi",
+    "tag": "EKİBİNİZ VE ÜRETİMİNİZ",
+    "image": "concept-corporate.webp",
+    "text": "İşletmenizi, işi yapan insanların gözünden anlatıyoruz. Üretim alanından ekip röportajlarına kadar çekimleri çalışma düzeninize göre planlıyor, fuar, sunum veya web siteniz için kurguluyoruz.",
+    "items": [
+      "Şirket tanıtımı",
+      "Röportaj",
+      "Kurumsal belgesel"
+    ]
+  },
+  {
+    "title": "Drone Çekimi",
+    "tag": "HAVADAN GÖRÜNTÜLEME",
+    "image": "aerial.webp",
+    "text": "Tesisinizi, otelinizi ya da projenizi çevresiyle birlikte gösteriyoruz. Uçuş rotasını konuma, hava koşullarına ve gerekli izinlere göre planlıyor, hava çekimlerini yerden çekilen sahnelerle birleştiriyoruz.",
+    "items": [
+      "Hava çekimi",
+      "Mekân tanıtımı",
+      "Sinematik planlar"
+    ]
+  },
+  {
+    "title": "Sosyal Medya Videosu",
+    "tag": "REELS VE KISA VİDEO",
+    "image": "concept-vertical.webp",
+    "text": "İlk saniyede neyin dikkat çekeceğini birlikte belirliyoruz. Instagram Reels, TikTok ve YouTube Shorts için dikey çekimler yapıyor, her videoyu altyazı ve ses tasarımıyla yayına hazırlıyoruz.",
+    "items": [
+      "Dikey ve yatay çekim",
+      "Kısa kurgu",
+      "Altyazı"
+    ]
+  },
+  {
+    "title": "Kurgu & Renk Düzenleme",
+    "tag": "GÖRÜNTÜ VE SES",
+    "image": "concept-product.webp",
+    "text": "Elinizdeki görüntülerden başlayabiliriz. Sahne sırasını ve ritmi kuruyor, DaVinci Resolve Studio ile planlar arasındaki renk farklarını gideriyor, diyalog ve müziği dengeliyoruz.",
+    "items": [
+      "Video kurgu",
+      "Renk düzenleme",
+      "Ses tasarımı"
+    ]
+  },
+  {
+    "title": "Yaratıcı Prodüksiyon",
+    "tag": "ÖZEL PROJELER",
+    "image": "cinema.webp",
+    "text": "Bir kısa film, lansman ya da canlı yayın için fikriniz mi var? İçeriğinize uygun anlatım biçimini belirliyor, çekimi, hareketli grafikleri ve yayın hazırlığını tek bir planda topluyoruz.",
+    "items": [
+      "Kısa film",
+      "Hareketli grafik",
+      "Sahne arkası ve canlı yayın"
+    ]
+  }
 ] as const;

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 const scenes=[
  {label:'GÖRÜNTÜ',title:<>Her detay.<br/><em>Bir duygu.</em></>,image:'camera-cutout.webp',name:'Blackmagic Cinema Camera 6K',copy:'Işığı, dokuyu ve hareketi aynı kadrajda buluşturuyoruz. Hikâyenin karakteri daha ilk planda ortaya çıkıyor.',spec:'SİNEMATOGRAFİ / BLACKMAGIC 6K',alt:'Blackmagic Cinema Camera 6K sinema kamerası'},
- {label:'IŞIK',title:<>Gölgeyi kur.<br/><em>Hikâyeyi aç.</em></>,image:'light.webp',name:'Işık & atmosfer',copy:'Yumuşak bir geçiş. Keskin bir silüet. Işığı yalnızca görünür kılmak için değil, sahnenin duygusunu kurmak için kullanıyoruz.',spec:'IŞIK TASARIMI / KONTROLLÜ KONTRAST',alt:'Reflektörlü profesyonel prodüksiyon ışığı'},
+ {label:'IŞIK',title:<>Gölgeyi kur.<br/><em>Hikâyeyi aç.</em></>,image:'light.webp',name:'Işık & atmosfer',copy:'Yüzü saran yumuşak bir ışık ya da keskin bir silüet. Işığın yönünü ve sertliğini sahnenin duygusuna göre seçiyoruz.',spec:'IŞIK TASARIMI / KONTROLLÜ KONTRAST',alt:'Reflektörlü profesyonel prodüksiyon ışığı'},
  {label:'SES',title:<>Görünmeyeni<br/><em>hissettir.</em></>,image:'sound.webp',name:'Ses & mekân',copy:'Bir nefes, bir adım, mekânın sesi. Görüntünün dışında kalan dünyayı, izleyicinin hikâyeye bağlandığı bir deneyime dönüştürüyoruz.',spec:'SES KAYDI / DİYALOG / ATMOSFER',alt:'Profesyonel shotgun mikrofon ve titreşim önleyici bağlantısı'},
- {label:'STABİLİTE',title:<>Akışta<br/><em>kal.</em></>,image:'rs4-pro.webp',name:'DJI RS 4 Pro',copy:'DJI RS 4 Pro ile kontrollü hareket, sinematik akış.',spec:'GIMBAL / DJI RS 4 PRO',alt:'Kamera takılı DJI RS 4 Pro üç eksenli gimbal stabilizatör'},
+ {label:'STABİLİTE',title:<>Akışta<br/><em>kal.</em></>,image:'rs4-pro.webp',name:'DJI RS 4 Pro',copy:'DJI RS 4 Pro ile yürüyüşte ve takip çekimlerinde kadrajı dengede tutuyoruz.',spec:'GIMBAL / DJI RS 4 PRO',alt:'Kamera takılı DJI RS 4 Pro üç eksenli gimbal stabilizatör'},
  {label:'POST PRODÜKSİYON',title:<>Hikâyeyi<br/><em>tamamla.</em></>,image:'postproduction-suite.webp',name:'Kurgu • Renk • Görsel efekt • Ses',copy:'Çekimde başlayan hikâyeyi kurgu masasında tamamlıyoruz. Ritmi, rengi, görsel efektleri ve sesi tek bir anlatıda buluşturuyoruz.',spec:'ÇEKİMDEN YAYINA / POST PRODÜKSİYON',alt:'Kurgu, renk ve ses çalışmalarını temsil eden sinematik post prodüksiyon çalışma ortamı'}
 ];
 const postTools=[
@@ -13,6 +14,19 @@ const postTools=[
  {title:'Ses & müzik',detail:'Diyalog temizliği, ses tasarımı ve müzik düzenleme.',tools:'Adobe Audition · FL Studio'}
 ];
 function PostWorkspace(){return <div className="post-workspace"><figure className="post-figure"><img className="post-image" src="/images/postproduction-suite.webp" alt="Kurgu, renk ve ses çalışmalarını temsil eden sinematik post prodüksiyon çalışma ortamı" width="1200" height="800" loading="lazy" decoding="async"/><figcaption>POST PRODÜKSİYON / TEMSİLİ ÇALIŞMA ORTAMI</figcaption></figure><dl className="post-toolkit">{postTools.map(tool=><div key={tool.title}><dt>{tool.title}</dt><dd>{tool.detail}<span>{tool.tools}</span></dd></div>)}</dl></div>}
+function ScenePreview({index}:{index:number}){
+ const inPost=index===4;
+ const label=inPost?'Renk çalışmasını gör':'Sette gör';
+ return <button type="button" className="scene-preview" aria-haspopup="dialog" aria-controls="process-dialog"
+   aria-label={label+' — '+scenes[index].name}
+   onClick={event=>event.currentTarget.dispatchEvent(new CustomEvent('gamma-process-preview',{
+     bubbles:true,
+     detail:inPost?{phase:2,step:1}:{phase:1,step:index}
+   }))}>
+   {label}<ArrowUpRight size={17} aria-hidden="true"/>
+ </button>;
+}
+
 export default function Equipment(){
  const root=useRef<HTMLElement>(null);
  const [active,setActive]=useState(0);
@@ -39,7 +53,8 @@ export default function Equipment(){
    const node=root.current;
    if(!node||!mode||mode==='still')return;
    if(mode==='stacked'){
-     // Let native scrolling carry the text. Only the incoming image moves, once.
+     // Use the browser's scroll timeline where available, with a short entrance as fallback.
+     if(CSS.supports('animation-timeline: view()')&&CSS.supports('animation-range: entry 0% cover 80%'))return;
      if(!('IntersectionObserver' in window)||!Element.prototype.animate)return;
      const running=new Set<Animation>();
      const observer=new IntersectionObserver(entries=>{
@@ -72,7 +87,7 @@ export default function Equipment(){
      const p=Math.max(0,Math.min(1,(scrollY-start)/travel));
      node.style.setProperty('--progress',String(p));
      const raw=p*(scenes.length-1),base=Math.floor(raw);
-     const t=Math.max(0,Math.min(1,((raw-base)-.28)/.44));
+     const t=Math.max(0,Math.min(1,((raw-base)-.19)/.62));
      const stage=Math.min(scenes.length-1,base+t*t*(3-2*t));
      if(lastStage===stage)return;
      lastStage=stage;
@@ -81,15 +96,21 @@ export default function Equipment(){
      panels.forEach((el,i)=>{
        const d=stage-i;
        if(Math.abs(d)>=1){
-         if(el.style.visibility!=='hidden')el.style.visibility='hidden';
+         if(el.style.visibility!=='hidden'){
+           el.style.visibility='hidden';
+           el.classList.remove('stage-on');
+         }
          return;
        }
        const alpha=1-Math.abs(d);
        el.style.setProperty('--distance',d.toFixed(4));
        el.style.setProperty('--alpha',String(alpha));
-       el.style.setProperty('--copy-alpha',String(Math.max(0,Math.min(1,(alpha-.52)/.48))));
-       el.style.setProperty('--focus-blur',alpha>.001&&alpha<.999?((1-alpha)*6).toFixed(2)+'px':'0px');
-       el.style.visibility='visible';
+       el.style.setProperty('--copy-alpha',String(Math.max(0,Math.min(1,(alpha-.37)/.26))));
+       el.style.setProperty('--focus-blur',alpha>.001&&alpha<.999?((1-alpha)*5.5).toFixed(2)+'px':'0px');
+       if(el.style.visibility!=='visible'){
+         el.style.visibility='visible';
+         el.classList.add('stage-on');
+       }
      });
    };
    const tick=()=>{if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(update)};
@@ -109,6 +130,7 @@ export default function Equipment(){
    const resize=new ResizeObserver(measure);
    resize.observe(node);
    resize.observe(sticky);
+   resize.observe(document.body);
    window.addEventListener('scroll',tick,{passive:true});
    window.addEventListener('resize',measure);
    document.addEventListener('visibilitychange',measure);
@@ -123,6 +145,46 @@ export default function Equipment(){
    };
  },[mode]);
  const jump=(i:number)=>{const el=root.current;if(!el)return;if(linear){el.querySelectorAll('.equipment-panel')[i]?.scrollIntoView({behavior:'auto'});return}const sticky=el.querySelector<HTMLElement>(".equipment-stage")!;const inset=parseFloat(getComputedStyle(sticky).top)||0;window.scrollTo({top:scrollY+el.getBoundingClientRect().top-inset+(el.offsetHeight-sticky.offsetHeight)*i/(scenes.length-1),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
- return <section ref={root} id="production" className={'equipment'+(linear?' linear':'')} aria-label="Çekimden post prodüksiyona: kadrajın arkasında"><div className="equipment-stage"><div className="scene-haze" aria-hidden="true"/><div className="depth-foreground" aria-hidden="true"/><div className="scene-heading"><p className="eyebrow">KADRAJIN ARKASINDA</p><a className="services-shortcut" href="#services">Hizmetler ↓</a><span className="scene-counter">0{active+1} <i>/ 0{scenes.length}</i></span></div><div className="equipment-panels">{scenes.map((s,i)=><article className={'equipment-panel scene-'+i} key={s.label} style={{'--alpha':i===0?1:0,'--distance':-i} as React.CSSProperties} aria-hidden={!linear&&active!==i}><div className="equipment-copy"><p className="scene-label">0{i+1} — {s.label}</p><h2>{s.title}</h2><p className="scene-description">{s.copy}</p><span className="scene-spec">{s.spec}</span>{i===4&&<p className="post-method">Projelerimizi bu araçları aktif kullanarak, fikrin ihtiyacına göre işliyoruz.</p>}</div>{i===4?<PostWorkspace/>:<div className="equipment-visual"><div className="object-orbit" aria-hidden="true"/><img className="equipment-object" src={'/images/'+s.image} alt={s.alt} width="1200" height="1000" loading="lazy"/><span className="equipment-name">{s.name}</span></div>}</article>)}</div><div className="scene-footer"><div className="scene-nav">{scenes.map((s,i)=><button key={s.label} className={active===i?'active':''} onClick={()=>jump(i)} aria-current={active===i?'step':undefined}><span>0{i+1}</span>{s.label}</button>)}</div><a href="#portfolio" className="scene-skip">Vitrine geç ↓</a></div><p className="equipment-note">Işık ve ses ürünleri prodüksiyon yaklaşımını temsil eder. Ekipman seçimi projeye göre yapılır.</p></div></section>
+ return <section ref={root} id="production" className={'equipment'+(linear?' linear':'')} aria-label="Kadrajın arkasında">
+   <div className="equipment-stage">
+     <div className="scene-haze" aria-hidden="true"/><div className="depth-foreground" aria-hidden="true"/>
+     <div className="scene-heading">
+       <p className="eyebrow">04 / KADRAJIN ARKASINDA</p>
+       <a className="services-shortcut" href="#about">Stüdyo ↓</a>
+       {!linear&&<ScenePreview index={active}/>}
+       <span className="scene-counter">0{active+1} <i>/ 0{scenes.length}</i></span>
+     </div>
+     <div className="equipment-panels">{scenes.map((s,i)=>
+       <article className={'equipment-panel scene-'+i} key={s.label}
+         style={{'--alpha':i===0?1:0,'--distance':-i,'--scene-index':i} as React.CSSProperties}
+         aria-hidden={!linear&&active!==i}>
+         <div className="equipment-copy">
+           <p className="scene-label">0{i+1} — {s.label}</p>
+           <h2>{s.title}</h2>
+           <p className="scene-description">{s.copy}</p>
+           <span className="scene-spec">{s.spec}</span>
+           {i===4&&<p className="post-method">Son kurguyu yayınlayacağınız her mecra için ayrı ayrı hazırlıyoruz.</p>}
+           {linear&&<ScenePreview index={i}/>}
+         </div>
+         {i===4?<PostWorkspace/>:
+           <div className="equipment-visual">
+             <div className="object-orbit" aria-hidden="true"/>
+             <img className="equipment-object" src={'/images/'+s.image} alt={s.alt}
+               width="1200" height="1000" loading="lazy" decoding="async"/>
+             <span className="equipment-name">{s.name}</span>
+           </div>
+         }
+       </article>
+     )}</div>
+     <div className="scene-footer">
+       <div className="scene-nav">{scenes.map((s,i)=>
+         <button key={s.label} className={active===i?'active':''} onClick={()=>jump(i)}
+           aria-current={active===i?'step':undefined}><span>0{i+1}</span>{s.label}</button>
+       )}</div>
+       <a href="#about" className="scene-skip">Stüdyoya geç ↓</a>
+     </div>
+     <p className="equipment-note">Set kareleri temsilidir. Ekipmanı projenin ihtiyacına göre seçiyoruz.</p>
+   </div>
+ </section>
 }
 

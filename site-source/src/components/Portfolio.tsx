@@ -1,62 +1,95 @@
-import {useState} from 'react';
-import {Instagram, MessageCircle} from 'lucide-react';
-import {portfolioItems, type PortfolioKind} from '../data/portfolio.ts';
+import {useEffect, useRef, useState} from 'react';
+import {ArrowDown, ArrowUpRight, Play, X} from 'lucide-react';
+import {studies} from '../data/portfolio.ts';
 
-const instagramUrl = 'https://www.instagram.com/gamma_productions03/';
-const safeMediaUrl = (value: string) => /^\/(?!\/)/.test(value) || /^https:\/\//i.test(value);
-const publishedItems = portfolioItems.filter(item => item.published && safeMediaUrl(item.src)
-  && (item.mediaType !== 'video' || safeMediaUrl(item.poster)));
+type Study = typeof studies[number];
 
-type Props = {onPick?: (service: string) => void};
+export default function Portfolio({onPick}: {onPick:(service:string)=>void}) {
+  const [film,setFilm] = useState<Study|null>(null);
+  const [failed,setFailed] = useState(false);
+  const player = useRef<HTMLDialogElement>(null);
+  const grid = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement|null>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const close = () => {
+    video.current?.pause();
+    player.current?.close();
+    setFilm(null);
+  };
 
-export default function Portfolio({onPick}: Props) {
-  const [filter, setFilter] = useState<PortfolioKind | 'Tümü'>('Tümü');
-  const filters: (PortfolioKind | 'Tümü')[] = ['Tümü', ...new Set(publishedItems.map(item => item.kind))];
-  const visibleItems = filter === 'Tümü' ? publishedItems : publishedItems.filter(item => item.kind === filter);
+  useEffect(()=>{
+    const target=grid.current;
+    if(!target || !('IntersectionObserver' in window))return;
+    const observer=new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting)return;
+      observer.disconnect();
+      if(entry.boundingClientRect.top < 0 || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion==='off')return;
+      target.classList.add('revealed');
+    },{threshold:.08});
+    observer.observe(target);
+    return ()=>observer.disconnect();
+  },[]);
 
-  return <section id="portfolio" className="section work-section" aria-labelledby="work-title">
+  useEffect(()=>{
+    const dialog=player.current;
+    if(!film || !dialog)return;
+    const previous=document.body.style.overflow;
+    dialog.showModal();
+    document.body.style.overflow='hidden';
+    const element=video.current;
+    const dismissOnHidden=()=>{if(document.hidden)element?.pause()};
+    document.addEventListener('visibilitychange',dismissOnHidden);
+    return ()=>{
+      document.removeEventListener('visibilitychange',dismissOnHidden);
+      document.body.style.overflow=previous;
+      if(dialog.open)dialog.close();
+      trigger.current?.focus({preventScroll:true});
+    };
+  },[film]);
+
+  return <section className="section showcase" id="portfolio" aria-labelledby="showcase-title">
     <div className="section-heading">
-      <div><p className="eyebrow">GÖRSEL KONSEPTLER</p><h2 id="work-title">Bir fikrin<br/><span>üç farklı kadrajı.</span></h2></div>
-      <p>Markanızın görsel dilini birlikte şekillendirelim. Bu konseptler, farklı anlatım yaklaşımlarını keşfetmek için hazırlandı.</p>
+      <div>
+        <p className="eyebrow">01 / ÇALIŞMALARIMIZ</p>
+        <h2 id="showcase-title">Stüdyo <span>seçkisi.</span></h2>
+      </div>
+      <div className="showcase-intro">
+        <p>Yatay ve dikey kadrajda iki hareketli tasarım denemesi.</p>
+        <a className="work-link" href="https://www.instagram.com/gamma_productions03/" target="_blank" rel="noopener noreferrer">
+          Instagram’da diğer işlerimiz <ArrowUpRight size={17}/>
+        </a>
+      </div>
     </div>
-
-    {publishedItems.length === 0 ? <div className="work-connect">
-      <div className="work-connect-copy">
-        <span className="work-handle"><Instagram size={22} aria-hidden="true"/> @gamma_productions03</span>
-        <h3>Setten ekrana.</h3>
-        <p>Film ve kamera arkası paylaşımlarımızı Instagram’da inceleyin. Markanız için nasıl bir hikâye kurabileceğimizi birlikte konuşalım.</p>
-      </div>
-      <div className="work-actions">
-        <a className="button red" href={instagramUrl} target="_blank" rel="noopener noreferrer">Instagram’da inceleyin <Instagram size={19} aria-hidden="true"/></a>
-        <a className="text-link" href="#contact">Projenizi Başlatın <MessageCircle size={19} aria-hidden="true"/></a>
-      </div>
-    </div> : <>
-      {filters.length > 2 && <div className="work-filters" role="group" aria-label="Görsel yaklaşım seçin">
-        {filters.map(kind => <button key={kind} type="button" aria-pressed={filter === kind} onClick={() => setFilter(kind)}>{kind}</button>)}
+    <div className="film-strip" ref={grid}>
+      {studies.map(work=><button type="button" className={'film-frame '+(work.height>work.width?'vertical':'wide')} key={work.title}
+        aria-label={work.title+' filmini izle, '+work.format+' format, '+Number(work.time.slice(-2))+' saniye'} aria-haspopup="dialog" aria-controls="film-player"
+        onClick={e=>{trigger.current=e.currentTarget;setFailed(false);setFilm(work)}}>
+        <span className="film-poster">
+          <img src={work.poster} alt="" width={work.width} height={work.height} loading="lazy" decoding="async"/>
+        </span>
+        <span className="film-play" aria-hidden="true"><Play size={18} fill="currentColor"/></span>
+        <span className="film-info">
+          <strong>{work.title}</strong>
+          <span className="film-meta">{work.type} <i/> {work.time}</span>
+          <span className="film-note">{work.description}</span>
+        </span>
+      </button>)}
+    </div>
+    <div className="film-footer"><a href="#services" className="text-link">Hizmetlerimizi inceleyin <ArrowDown size={17}/></a></div>
+    <dialog className="film-player" id="film-player" ref={player} aria-labelledby="film-title" aria-describedby="film-description"
+      onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===player.current)close()}}>
+      {film && <div className={'film-box '+(film.height>film.width?'vertical':'wide')}>
+        <div className="film-bar"><h3 id="film-title">{film.title}</h3><span>{film.size} · {film.time}</span>
+          <button type="button" className="process-close" aria-label="Filmi kapat" autoFocus onClick={close}><X size={20}/></button>
+        </div>
+        {failed ? <div className="film-error">Video burada oynatılamadı. <a href={film.url} target="_blank" rel="noopener noreferrer">Filmi ayrı sekmede açın ↗</a></div> :
+          <video ref={video} src={film.url} autoPlay playsInline muted controls poster={film.poster}
+            width={film.width} height={film.height} onError={()=>setFailed(true)} aria-label={film.title+' sessiz tasarım filmi'} />}
+        <div className="film-details">
+          <p id="film-description">{film.description}</p>
+          <button className="text-link" type="button" onClick={()=>{close();onPick(film.service)}}>Benzer bir proje konuşalım <ArrowUpRight size={17}/></button>
+        </div>
       </div>}
-      <p className="work-count" role="status">{visibleItems.length} içerik{filter === 'Tümü' ? '' : ` · ${filter}`}</p>
-      <div className="work-grid">
-        {visibleItems.map(item => <article className={`work-card work-${item.orientation}`} key={item.id}>
-          <figure className="work-media">
-            {item.mediaType === 'video'
-              ? <video controls playsInline preload="none" poster={item.poster} aria-label={`${item.title} — ${item.kind}`} width={item.orientation === 'portrait' ? 1080 : 1920} height={item.orientation === 'portrait' ? 1920 : 1080}>
-                  <source src={item.src}/>
-                  {item.captions && safeMediaUrl(item.captions) && <track kind="captions" src={item.captions} srcLang="tr" label="Türkçe"/>}
-                  Tarayıcınız video oynatmayı desteklemiyor. <a href={item.src}>Videoyu açın</a>.
-                </video>
-              : <img src={item.src} alt={item.alt} width={item.orientation === 'portrait' ? 1080 : 1600} height={item.orientation === 'portrait' ? 1920 : 900} loading="lazy" decoding="async"/>}
-          </figure>
-          <div className="work-card-copy">
-            <p className="work-kind">{item.isConcept ? 'Görsel konsept · ' : ''}{item.kind}{item.client ? ` · ${item.client}` : ''}</p>
-            <h3>{item.title}</h3>
-            <p>{item.description}</p>
-            {item.service && onPick && <button className="text-link" type="button" onClick={() => onPick(item.service!)}>Bu yaklaşımı konuşalım <MessageCircle size={17} aria-hidden="true"/></button>}
-            {item.externalUrl && /^https:\/\//i.test(item.externalUrl) && <a className="text-link" href={item.externalUrl} target="_blank" rel="noopener noreferrer">Projenin paylaşımını açın</a>}
-          </div>
-        </article>)}
-      </div>
-      <div className="work-actions work-footer"><a className="button red" href="#contact">Projenizi Başlatın</a><a className="text-link" href={instagramUrl} target="_blank" rel="noopener noreferrer">Film ve set arkası paylaşımlarımız <Instagram size={19} aria-hidden="true"/></a></div>
-    </>}
-  </section>;
+    </dialog>
+  </section>
 }
-
