@@ -20,14 +20,17 @@ export default function Portfolio({onPick}: {onPick:(service:string)=>void}) {
   useEffect(()=>{
     const target=grid.current;
     if(!target || !('IntersectionObserver' in window))return;
+    const root=document.documentElement;
+    let played=false;
     const observer=new IntersectionObserver(([entry])=>{
-      if(!entry.isIntersecting)return;
-      observer.disconnect();
+      root.classList.toggle('viewing-films',entry.isIntersecting);
+      if(played || entry.intersectionRatio<.08)return;
+      played=true;
       if(entry.boundingClientRect.top < 0 || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion==='off')return;
       target.classList.add('revealed');
-    },{threshold:.08});
+    },{threshold:[0,.08]});
     observer.observe(target);
-    return ()=>observer.disconnect();
+    return ()=>{observer.disconnect();root.classList.remove('viewing-films')};
   },[]);
 
   useEffect(()=>{
@@ -54,7 +57,7 @@ export default function Portfolio({onPick}: {onPick:(service:string)=>void}) {
         <h2 id="showcase-title">Stüdyo <span>seçkisi.</span></h2>
       </div>
       <div className="showcase-intro">
-        <p>Yatay ve dikey kadrajda iki hareketli tasarım denemesi.</p>
+        <p>Bir güneş tutulması, bir ses dalgası. İki kısa filmde ışığın hareketini izleyin.</p>
         <a className="work-link" href="https://www.instagram.com/gamma_productions03/" target="_blank" rel="noopener noreferrer">
           Instagram’da diğer işlerimiz <ArrowUpRight size={17}/>
         </a>

@@ -16,7 +16,8 @@ export default function App(){
  const quickQuote=useRef<HTMLAnchorElement>(null);
 
  const {off,toggleMotion}=useSiteMotion();
- const motionButton=<button className="motion-control" type="button" aria-pressed={off} onClick={toggleMotion}>{off?'Hareketleri aç':'Hareketleri azalt'} <span aria-hidden="true">{off?'▷':'Ⅱ'}</span></button>;
+ const motionLabel=off?'Hareketleri aç':'Hareketleri azalt';
+ const motionButton=<button className="motion-control" type="button" title={motionLabel} aria-pressed={off} onClick={toggleMotion}>{motionLabel} <span aria-hidden="true">{off?'▷':'Ⅱ'}</span></button>;
  const menuButton=useRef<HTMLButtonElement>(null);
  useEffect(()=>{
    if(!menu)return;

@@ -500,6 +500,16 @@ nav .motion-control,.services-shortcut {display:none}
 }
 .film-play svg {margin-left:3px}
 .film-frame:focus-visible {outline:2px solid #f7857b}
+/* Keep the fixed controls inside the side margins while the posters are visible. */
+@media(min-width:761px) {
+  .viewing-films #root>.motion-control,.viewing-films .floating-contact {
+    display:grid;place-content:center;gap:0;padding:0;width:44px;height:44px
+  }
+  .viewing-films #root>.motion-control {left:clamp(4px,3.5vw - 22px,20px);font-size:0}
+  .viewing-films #root>.motion-control span {font:600 16px/1 Arial,sans-serif}
+  .viewing-films .floating-contact {right:clamp(4px,3.5vw - 22px,24px)}
+  .viewing-films .floating-contact span {display:none}
+}
 .film-footer,.follow-stage {display:flex;justify-content:flex-end;margin-top:18px}
 .film-footer a,.follow-stage a {min-height:44px;color:#eeedf1}
 .film-footer a svg,.follow-stage a svg,.film-details button svg {color:#ff7164}
