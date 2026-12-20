@@ -129,6 +129,15 @@ export const films = catalogue.map(entry => {
 
 export type Film = typeof films[number];
 
+type Client = {name:string; handle:string; reel?:string};
+export const clients: Client[] = [
+  {name:'Sun Brothers', handle:'sunbrotherspizzaelazig', reel:'sun-brothers'},
+  {name:'Butik Berilla', handle:'butikberilla', reel:'berilla'},
+  {name:'Vanessa', handle:'vanessaabutik', reel:'vanessa-kutu'},
+  {name:'Turkuaz Gayrimenkul', handle:'turkuazgayrimenkulveinsaat', reel:'kavaktepe'},
+  {name:'Güneş Tatlı Dondurma', handle:'gunestatlidondurma'}
+];
+
 export function inView(film:Film, view:View) {
   return view === 'featured' ? !!film.featured : film.category === view;
 }

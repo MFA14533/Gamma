@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
-import {ArrowDown, ArrowUpRight, Play, X} from 'lucide-react';
-import {films, filters, inView, type Film, type View} from '../data/portfolio.ts';
+import {ArrowDown, ArrowUpRight, Instagram, Play, X} from 'lucide-react';
+import {clients, films, filters, inView, type Film, type View} from '../data/portfolio.ts';
 
 function durationLabel(time:string) {
   const [minutes,seconds]=time.split(':').map(Number);
@@ -13,8 +13,14 @@ export default function Portfolio({onPick}: {onPick:(service:string)=>void}) {
   const [failed,setFailed] = useState(false);
   const player = useRef<HTMLDialogElement>(null);
   const grid = useRef<HTMLDivElement>(null);
+  const references = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement|null>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const openFilm = (work:Film, button:HTMLButtonElement) => {
+    trigger.current=button;
+    setFailed(false);
+    setFilm(work);
+  };
   const close = () => {
     video.current?.pause();
     player.current?.close();
@@ -26,14 +32,22 @@ export default function Portfolio({onPick}: {onPick:(service:string)=>void}) {
     if(!target || !('IntersectionObserver' in window))return;
     const root=document.documentElement;
     let played=false;
-    const observer=new IntersectionObserver(([entry])=>{
-      root.classList.toggle('viewing-films',entry.isIntersecting);
+    const visible=new Set<Element>();
+    const observer=new IntersectionObserver(entries=>{
+      for(const item of entries) {
+        if(item.isIntersecting)visible.add(item.target);
+        else visible.delete(item.target);
+      }
+      root.classList.toggle('viewing-films',visible.size>0);
+      const entry=entries.find(item=>item.target===target);
+      if(!entry)return;
       if(played || entry.intersectionRatio<.08)return;
       played=true;
       if(entry.boundingClientRect.top < 0 || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion==='off')return;
       target.classList.add('revealed');
     },{threshold:[0,.08]});
     observer.observe(target);
+    if(references.current)observer.observe(references.current);
     return ()=>{observer.disconnect();root.classList.remove('viewing-films')};
   },[]);
 
@@ -77,7 +91,7 @@ export default function Portfolio({onPick}: {onPick:(service:string)=>void}) {
       {films.map(work=><button type="button" className={'film-frame '+(work.height>work.width?'vertical':'wide')} key={work.slug}
         hidden={!inView(work,view)} data-film={work.slug}
         aria-label={work.title+' — '+work.type+' izle, '+work.format+' format, '+durationLabel(work.time)} aria-haspopup="dialog" aria-controls="film-player"
-        onClick={e=>{trigger.current=e.currentTarget;setFailed(false);setFilm(work)}}>
+        onClick={e=>openFilm(work,e.currentTarget)}>
         <span className="film-poster">
           <img src={work.poster} alt="" width={work.width} height={work.height} loading="lazy" decoding="async"/>
         </span>
@@ -88,6 +102,25 @@ export default function Portfolio({onPick}: {onPick:(service:string)=>void}) {
           <span className="film-note">{work.description}</span>
         </span>
       </button>)}
+    </div>
+    <div id="referanslar" className="client-strip" ref={references} role="region" aria-labelledby="clients-title">
+      <h3 className="eyebrow" id="clients-title">Referanslarımız</h3>
+      <ul className="client-list">
+        {clients.map(client=>{
+          const reel=films.find(work=>work.slug===client.reel);
+          return <li key={client.handle}>
+            <a className="client-profile" href={'https://www.instagram.com/'+client.handle+'/'} target="_blank" rel="noopener noreferrer"
+              aria-label={client.name+' Instagram profili (yeni sekme)'}>
+              <strong>{client.name}</strong>
+              <span><Instagram size={15} aria-hidden="true"/> Instagram <ArrowUpRight size={14} aria-hidden="true"/></span>
+            </a>
+            {reel && <button className="client-play" type="button" aria-haspopup="dialog" aria-controls="film-player"
+              aria-label={client.name+' için çektiğimiz videoyu izle'} onClick={e=>openFilm(reel,e.currentTarget)}>
+              <Play size={12} fill="currentColor" aria-hidden="true"/> İzle
+            </button>}
+          </li>
+        })}
+      </ul>
     </div>
     <div className="film-footer"><a href="#services" className="text-link">Hizmetlerimizi inceleyin <ArrowDown size={17}/></a></div>
     <dialog className="film-player" id="film-player" ref={player} aria-labelledby="film-title" aria-describedby="film-description"
