@@ -169,7 +169,7 @@ export default function Equipment(){
          {i===4?<PostWorkspace/>:
            <div className="equipment-visual">
              <div className="object-orbit" aria-hidden="true"/>
-             <img className="equipment-object" src={'/images/'+s.image} alt={s.alt}
+             <img className="equipment-object" srcSet={s.image==='camera-cutout.webp'?'/images/camera-720.webp 720w, /images/camera-1080.webp 1080w, /images/camera-cutout.webp 1785w':undefined} sizes={s.image==='camera-cutout.webp'?'(max-width:760px) 100vw, (max-width:1050px) 70vw, (max-width:1666px) 66vw, 1100px':undefined} src={'/images/'+s.image} alt={s.alt}
                width="1200" height="1000" loading="lazy" decoding="async"/>
              <span className="equipment-name">{s.name}</span>
            </div>
