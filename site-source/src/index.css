@@ -536,15 +536,19 @@ nav .motion-control,.services-shortcut {display:none}
 .client-profile:focus-visible {outline:2px solid #ff8073;outline-offset:4px}
 .client-profile:is(:focus-visible,:active) {--brand-color:1}
 @media(hover:hover) and (pointer:fine) {
-  .client-profile:hover {--brand-color:1}
-  .client-list:has(.client-profile:hover) {--hold:paused}
+  .client-list:not(.touch-input) .client-profile:hover {--brand-color:1}
+  .client-list:not(.touch-input):has(.client-profile:hover) {--hold:paused}
 }
 .client-list li:has(.mark-berilla,.mark-turkuaz,.mark-taha) {mix-blend-mode:screen}
-.client-list:has(.client-profile:active) {--hold:paused}
+.client-list.holding,.client-list:has(.client-profile:active) {--hold:paused}
 @media(prefers-reduced-motion:no-preference) {
   .client-profile {transition:filter .28s,opacity .28s,background-color .28s}
   .client-profile img {transition:filter .24s}
   html[data-motion=on] .client-list:not(:has(:focus-visible)) .in-center {--brand-color:1}
+  html[data-motion=on] .client-list:not(:has(:focus-visible)),
+  html[data-motion=on] .client-list:not(:has(:focus-visible)) .client-profile {
+    touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none
+  }
   /* One real link per brand. Each moves from beyond the right edge to just
      outside the left edge, with one slot between consecutive starts. */
   html[data-motion=on] .client-list:not(:has(:focus-visible)) {
@@ -553,7 +557,8 @@ nav .motion-control,.services-shortcut {display:none}
   }
   html[data-motion=on] .client-list:not(:has(:focus-visible)) li {
     grid-area:1/1;
-    animation:client-drift calc(var(--step) * var(--brand-count)) linear calc(var(--phase) * var(--step)) infinite;
+    animation:client-drift calc(var(--step) * var(--brand-count)) linear infinite;
+    animation-delay:calc((var(--phase) - var(--drag-shift,0)) * var(--step));
     animation-play-state:var(--hold,var(--running,paused))
   }
   .client-list.in-view {--running:running}

@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState, type CSSProperties} from 'react';
 import {ArrowDown, ArrowUpRight, Play, X} from 'lucide-react';
 import {clients, films, type Film} from '../data/portfolio.ts';
+import {enableClientDrag} from './clientDrag.ts';
 
 function durationLabel(time:string) {
   const [minutes,seconds]=time.split(':').map(Number);
@@ -12,6 +13,7 @@ function ClientLogos() {
   useEffect(()=>{
     const row=list.current;
     if(!row || !('IntersectionObserver' in window))return;
+    const disableDrag=enableClientDrag(row);
     // Moving links keep their original DOM order. Highlight the one in the
     // middle on touchscreens without measuring the animation on every frame.
     const visible=new IntersectionObserver(([entry])=>{
@@ -33,6 +35,7 @@ function ClientLogos() {
     touch.addEventListener('change',sync);
     return ()=>{
       touch.removeEventListener('change',sync);
+      disableDrag();
       visible.disconnect();
       center.disconnect();
     };
@@ -41,9 +44,9 @@ function ClientLogos() {
   return <ul className="client-list" ref={list} style={{'--brand-count':clients.length} as CSSProperties}>
     {clients.map((client,index)=><li key={client.handle}
       style={{'--phase':index+1-clients.length} as CSSProperties}>
-      <a className={'client-profile mark-'+client.style} href={'https://www.instagram.com/'+client.handle+'/'}
+      <a className={'client-profile mark-'+client.style} draggable={false} href={'https://www.instagram.com/'+client.handle+'/'}
         target="_blank" rel="noopener noreferrer" aria-label={client.name+' Instagram profili (yeni sekme)'}>
-        <img src={'/images/clients/'+client.logo} alt={client.name} loading="lazy" decoding="async"/>
+        <img src={'/images/clients/'+client.logo} draggable={false} alt={client.name} loading="lazy" decoding="async"/>
       </a>
     </li>)}
   </ul>
