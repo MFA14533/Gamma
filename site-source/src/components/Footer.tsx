@@ -1,4 +1,3 @@
-import React from 'react';
 import { Camera, Mail, Phone, MapPin, Instagram, Twitter, Linkedin, Youtube } from 'lucide-react';
 
 const Footer = () => {

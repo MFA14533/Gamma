@@ -1,4 +1,3 @@
-import React from 'react';
 import { Calendar, ArrowRight, BookOpen, Lightbulb, Camera } from 'lucide-react';
 
 const Insights = () => {

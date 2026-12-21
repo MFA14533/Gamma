@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { BookOpen, ArrowRight, Lightbulb, X, Play, Settings, Mic } from 'lucide-react';
 
 const CinematicTips = () => {
@@ -536,7 +536,7 @@ const CinematicTips = () => {
       )}
 
       {/* Custom Styles for Modal Content */}
-      <style jsx>{`
+      <style>{`
         .prose h2 {
           color: #D72638;
           font-size: 1.5rem;

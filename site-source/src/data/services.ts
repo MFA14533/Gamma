@@ -1,5 +1,6 @@
 export const services = [
   {
+    "slug": "elazig-reklam-filmi",
     "title": "Reklam Filmi",
     "tag": "ÜRÜN VE MARKA",
     "image": "product.webp",
@@ -11,6 +12,7 @@ export const services = [
     ]
   },
   {
+    "slug": "elazig-tanitim-filmi",
     "title": "Kurumsal Tanıtım Filmi",
     "tag": "EKİBİNİZ VE ÜRETİMİNİZ",
     "image": "concept-corporate.webp",
@@ -22,6 +24,7 @@ export const services = [
     ]
   },
   {
+    "slug": "elazig-drone-cekimi",
     "title": "Drone Çekimi",
     "tag": "HAVADAN GÖRÜNTÜLEME",
     "image": "aerial.webp",
@@ -33,6 +36,7 @@ export const services = [
     ]
   },
   {
+    "slug": "elazig-sosyal-medya-videosu",
     "title": "Sosyal Medya Videosu",
     "tag": "REELS VE KISA VİDEO",
     "image": "concept-vertical.webp",
@@ -44,6 +48,7 @@ export const services = [
     ]
   },
   {
+    "slug": "elazig-video-kurgu",
     "title": "Kurgu & Renk Düzenleme",
     "tag": "GÖRÜNTÜ VE SES",
     "image": "concept-product.webp",
@@ -55,6 +60,7 @@ export const services = [
     ]
   },
   {
+    "slug": "elazig-video-produksiyon",
     "title": "Yaratıcı Prodüksiyon",
     "tag": "ÖZEL PROJELER",
     "image": "cinema.webp",

@@ -14,6 +14,11 @@ import { ArrowUpRight, ArrowDown, Menu, X, Plus, MessageCircle, Phone, Mail, Ins
 export default function App(){
  const [menu,setMenu]=useState(false),[service,setService]=useState<string>(''),[prepared,setPrepared]=useState(false),[messageUrl,setMessageUrl]=useState('https://wa.me/905393231002');
  const quickQuote=useRef<HTMLAnchorElement>(null);
+ useEffect(()=>{
+   const slug=new URLSearchParams(window.location.search).get('hizmet');
+   const selected=services.find(item=>item.slug===slug);
+   if(selected)setService(selected.title);
+ },[]);
 
  const {off,toggleMotion}=useSiteMotion();
  const motionLabel=off?'Hareketleri aç':'Hareketleri azalt';
@@ -73,7 +78,10 @@ export default function App(){
      const y=panel.getBoundingClientRect().top;
      if(y<78||y>innerHeight-180)panel.scrollIntoView({block:'start'});
    });
- }}><summary><span className="service-picture" aria-hidden="true"><img src={'/images/'+s.image} alt="" loading="lazy" decoding="async"/></span><span className="number">0{i+1}</span><h3>{s.title}</h3><span className="service-tag">{s.tag}</span><Plus className="plus" size={24}/></summary><div className="service-body"><p>{s.text}</p><div><p className="service-items">{s.items.join(' · ')}</p><button className="text-link" onClick={()=>pick(s.title)}>Bu hizmet için teklif alın <ArrowUpRight size={19}/></button></div></div></details>)}</div>
+ }}><summary><span className="service-picture" aria-hidden="true"><img src={'/images/'+s.image} alt="" loading="lazy" decoding="async"/></span><span className="number">0{i+1}</span><h3>{s.title}</h3><span className="service-tag">{s.tag}</span><Plus className="plus" size={24}/></summary><div className="service-body"><p>{s.text}</p><div><p className="service-items">{s.items.join(' · ')}</p><div className="service-actions">
+        <a className="text-link" href={'/'+s.slug+'/'} aria-label={s.title+' hizmetini inceleyin'}>Hizmeti inceleyin <ArrowUpRight size={18}/></a>
+        <button className="text-link" onClick={()=>pick(s.title)}>Bu hizmet için teklif alın <ArrowUpRight size={19}/></button>
+      </div></div></div></details>)}</div>
    <div className="follow-stage"><a href="#process" className="text-link">Yapım sürecini keşfedin <ArrowDown size={17}/></a></div>
  </section>
  <ProcessGallery/>

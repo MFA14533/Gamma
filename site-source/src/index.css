@@ -713,3 +713,7 @@ nav .motion-control,.services-shortcut {display:none}
   .film-player[open],.film-poster img,.film-play,.service-picture,.service-picture img,.service-list summary {animation:none;transition:none}
   .film-frame:hover img,.service-picture img {transform:none}
 }
+
+.service-actions {display:flex;align-items:center;gap:0 28px;flex-wrap:wrap}
+.service-actions a.text-link {color:#fff}
+.service-actions .text-link:hover {text-decoration:underline;text-underline-offset:5px}

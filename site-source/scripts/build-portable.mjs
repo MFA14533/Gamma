@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { buildServicePages } from './service-pages.mjs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { createHash } from 'node:crypto';
@@ -20,7 +21,9 @@ const html=vm.runInNewContext(`${runtime()};__r(${renderer}).renderToString(__r(
 const styles=await postcss([tailwind({content:['./src/App.tsx']})]).process(fs.readFileSync('src/index.css','utf8'),{from:'src/index.css'});fs.writeFileSync('dist/assets/style.css',transformSync(styles.css,{loader:'css',minify:true}).code);
 const revision=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0,12);
 const cssUrl='/assets/style.css?v='+revision('dist/assets/style.css'),jsUrl='/assets/app.js?v='+revision('dist/assets/app.js');
-const template=fs.readFileSync('index.html','utf8').replace('<div id="root"></div>',`<div id="root">${html}</div>`).replace('</head>',`<link rel="stylesheet" href="${cssUrl}"/></head>`).replace('<script type="module" src="/src/main.tsx"></script>',`<script defer src="${jsUrl}"></script>`);fs.writeFileSync('dist/index.html',template);new vm.Script(fs.readFileSync('dist/assets/app.js','utf8'));console.log('Built and syntax checked. Pre-rendered HTML:',html.length,'characters.');
+const data=add(path.join(root,'src/data/services.ts')), inquiry=add(path.join(root,'src/data/inquiry.ts'));
+const {services,quickQuoteUrl}=vm.runInNewContext(`${runtime()};({services:__r(${data}).services,quickQuoteUrl:__r(${inquiry}).quickQuoteUrl})`);
+const template=buildServicePages(fs.readFileSync('index.html','utf8'),services,quickQuoteUrl).replace('<div id="root"></div>',`<div id="root">${html}</div>`).replace('</head>',`<link rel="stylesheet" href="${cssUrl}"/></head>`).replace('<script type="module" src="/src/main.tsx"></script>',`<script defer src="${jsUrl}"></script>`);fs.writeFileSync('dist/index.html',template);new vm.Script(fs.readFileSync('dist/assets/app.js','utf8'));console.log('Built and syntax checked. Pre-rendered HTML:',html.length,'characters.');
 
 
 

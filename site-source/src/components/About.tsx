@@ -1,5 +1,4 @@
-import React from 'react';
-import { Award, Target, Eye, Users, Zap, Heart } from 'lucide-react';
+import { Award, Target, Eye, Zap, Heart } from 'lucide-react';
 
 const About = () => {
   const team = [
