@@ -1,10 +1,52 @@
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useRef, useState, type CSSProperties} from 'react';
 import {ArrowDown, ArrowUpRight, Play, X} from 'lucide-react';
 import {clients, films, type Film} from '../data/portfolio.ts';
 
 function durationLabel(time:string) {
   const [minutes,seconds]=time.split(':').map(Number);
   return [minutes && minutes+' dakika', seconds && seconds+' saniye'].filter(Boolean).join(' ');
+}
+
+function ClientLogos() {
+  const list=useRef<HTMLUListElement>(null);
+  useEffect(()=>{
+    const row=list.current;
+    if(!row || !('IntersectionObserver' in window))return;
+    // Moving links keep their original DOM order. Highlight the one in the
+    // middle on touchscreens without measuring the animation on every frame.
+    const visible=new IntersectionObserver(([entry])=>{
+      row.classList.toggle('in-view',entry.isIntersecting);
+    });
+    visible.observe(row);
+    const center=new IntersectionObserver(entries=>{
+      for(const entry of entries)entry.target.classList.toggle('in-center',entry.isIntersecting);
+    },{root:row,rootMargin:'0px -48% 0px -48%'});
+    const touch=matchMedia('(hover:none), (pointer:coarse)');
+    const sync=()=>{
+      center.disconnect();
+      for(const link of row.querySelectorAll('a')){
+        link.classList.remove('in-center');
+        if(touch.matches)center.observe(link);
+      }
+    };
+    sync();
+    touch.addEventListener('change',sync);
+    return ()=>{
+      touch.removeEventListener('change',sync);
+      visible.disconnect();
+      center.disconnect();
+    };
+  },[]);
+
+  return <ul className="client-list" ref={list} style={{'--brand-count':clients.length} as CSSProperties}>
+    {clients.map((client,index)=><li key={client.handle}
+      style={{'--phase':index+1-clients.length} as CSSProperties}>
+      <a className={'client-profile mark-'+client.style} href={'https://www.instagram.com/'+client.handle+'/'}
+        target="_blank" rel="noopener noreferrer" aria-label={client.name+' Instagram profili (yeni sekme)'}>
+        <img src={'/images/clients/'+client.logo} alt={client.name} loading="lazy" decoding="async"/>
+      </a>
+    </li>)}
+  </ul>
 }
 
 export default function Portfolio({onPick}: {onPick:(service:string)=>void}) {
@@ -98,14 +140,7 @@ export default function Portfolio({onPick}: {onPick:(service:string)=>void}) {
     </div>
     <div id="referanslar" className="client-strip" ref={references} role="region" aria-labelledby="clients-title">
       <h3 className="eyebrow" id="clients-title">Referanslarımız</h3>
-      <ul className="client-list">
-        {clients.map(client=><li key={client.handle}>
-          <a className={'client-profile mark-'+client.style} href={'https://www.instagram.com/'+client.handle+'/'}
-            target="_blank" rel="noopener noreferrer" aria-label={client.name+' Instagram profili (yeni sekme)'}>
-            <img src={'/images/clients/'+client.logo} alt={client.name} loading="lazy" decoding="async"/>
-          </a>
-        </li>)}
-      </ul>
+      <ClientLogos/>
     </div>
     <div className="film-footer"><a href="#services" className="text-link">Hizmetlerimizi inceleyin <ArrowDown size={17}/></a></div>
     <dialog className="film-player" id="film-player" ref={player} aria-labelledby="film-title" aria-describedby="film-description"

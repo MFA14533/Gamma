@@ -514,34 +514,62 @@ nav .motion-control,.services-shortcut {display:none}
 .client-strip .eyebrow {text-transform:uppercase;max-width:none;margin:0 0 22px;color:#d6d5db}
 .client-strip .eyebrow:after {content:'';height:1px;flex:1;background:var(--line)}
 .client-list {
-  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;gap:clamp(12px,2.2vw,44px);
-  padding:8px 0 30px;margin:0;list-style:none;border-bottom:1px solid var(--line)
+  --slot-min:190px;--step:8s;--logo-size:clamp(112px,10vw,164px);
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;
+  padding:8px 0 28px;margin:0;list-style:none;border-bottom:1px solid var(--line)
 }
+.client-list li {min-width:0;display:grid;place-items:center}
 .client-profile {
+  --color:var(--brand-color,0);
   display:flex;align-items:center;justify-content:center;overflow:hidden;
-  width:100%;height:clamp(88px,8.4vw,134px);color:#fff;touch-action:manipulation;
-  mix-blend-mode:screen;opacity:.86;filter:grayscale(1)
+  width:87%;height:var(--logo-size);color:#fff;touch-action:manipulation;
+  max-width:calc(1.75 * var(--logo-size));border-radius:10px;
+  opacity:calc(.9 + .1 * var(--color));filter:grayscale(calc(1 - var(--color)))
 }
 .client-profile img {display:block;width:100%;height:100%;object-fit:contain}
-.client-profile.mark-sun img {max-width:none;flex-shrink:0;width:159%;height:auto}
+.client-profile.mark-sun img {max-width:none;flex-shrink:0;width:147%;height:auto}
 .mark-berilla img {height:95%}
 .mark-vanessa img,.mark-gunes img {width:auto;height:80%;aspect-ratio:1;border-radius:50%}
-.mark-turkuaz img {filter:grayscale(1) invert(1) contrast(1.55) brightness(1.7)}
-.mark-taha img {width:auto;height:100%;filter:grayscale(1) invert(1) contrast(1.35)}
+.mark-sun {background-color:rgb(255 40 0 / var(--color))}
+.mark-turkuaz img {height:auto;border-radius:8px;filter:invert(calc(1 - var(--color))) brightness(calc(1.95 - .95 * var(--color)))}
+.mark-taha img {width:auto;height:100%;aspect-ratio:1;border-radius:50%;filter:invert(calc(1 - var(--color))) contrast(calc(1.35 - .35 * var(--color)))}
 .client-profile:focus-visible {outline:2px solid #ff8073;outline-offset:4px}
-.client-profile:is(:hover,:focus-visible) {opacity:1;filter:none}
-@media(hover:hover) and (prefers-reduced-motion:no-preference) {
-  .client-profile {transition:opacity .24s,filter .24s,transform .24s}
-  .client-profile:hover {transform:translateY(-3px)}
+.client-profile:is(:focus-visible,:active) {--brand-color:1}
+@media(hover:hover) and (pointer:fine) {
+  .client-profile:hover {--brand-color:1}
+  .client-list:has(.client-profile:hover) {--hold:paused}
+}
+.client-list li:has(.mark-berilla,.mark-turkuaz,.mark-taha) {mix-blend-mode:screen}
+.client-list:has(.client-profile:active) {--hold:paused}
+@media(prefers-reduced-motion:no-preference) {
+  .client-profile {transition:filter .28s,opacity .28s,background-color .28s}
+  .client-profile img {transition:filter .24s}
+  html[data-motion=on] .client-list:not(:has(:focus-visible)) .in-center {--brand-color:1}
+  /* One real link per brand. Each moves from beyond the right edge to just
+     outside the left edge, with one slot between consecutive starts. */
+  html[data-motion=on] .client-list:not(:has(:focus-visible)) {
+    grid-template-columns:max(var(--slot-min),calc(100% / (var(--brand-count) - 1)));
+    overflow:clip;gap:0;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)
+  }
+  html[data-motion=on] .client-list:not(:has(:focus-visible)) li {
+    grid-area:1/1;
+    animation:client-drift calc(var(--step) * var(--brand-count)) linear calc(var(--phase) * var(--step)) infinite;
+    animation-play-state:var(--hold,var(--running,paused))
+  }
+  .client-list.in-view {--running:running}
+  @keyframes client-drift {
+    from {transform:translate3d(calc((var(--brand-count) - 1) * 100%),0,0)}
+    to {transform:translate3d(-100%,0,0)}
+  }
 }
 @media(max-width:930px) {
-  .client-list {grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 4vw;padding:2px 0 24px}
-  .client-profile {height:clamp(70px,20vw,110px)}
-  .client-profile.mark-sun,.client-profile.mark-turkuaz {max-width:174px;margin-inline:auto}
+  .client-list {
+    --slot-min:clamp(148px,39vw,186px);--step:7s;--logo-size:clamp(92px,24vw,112px);
+    grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 0;padding:2px 0 24px
+  }
 }
 @media(max-width:760px) {
   .client-strip .eyebrow {margin-bottom:16px}
-  .client-profile {opacity:1}
 }
 .film-footer,.follow-stage {display:flex;justify-content:flex-end;margin-top:18px}
 .film-footer a,.follow-stage a {min-height:44px;color:#eeedf1}
