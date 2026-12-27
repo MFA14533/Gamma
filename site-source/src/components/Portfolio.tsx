@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState, type CSSProperties} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {ArrowDown, ArrowUpRight, Play, X} from 'lucide-react';
 import {clients, films, type Film} from '../data/portfolio.ts';
 import {enableClientDrag} from './clientDrag.ts';
@@ -13,6 +13,9 @@ function ClientLogos() {
   useEffect(()=>{
     const row=list.current;
     if(!row || !('IntersectionObserver' in window))return;
+    row.style.setProperty('--brand-count', String(clients.length));
+    row.querySelectorAll('li').forEach((item,i)=>item.style.setProperty('--phase', String(i+1-clients.length)));
+    row.classList.add('motion-ready');
     const disableDrag=enableClientDrag(row);
     // Moving links keep their original DOM order. Highlight the one in the
     // middle on touchscreens without measuring the animation on every frame.
@@ -35,15 +38,15 @@ function ClientLogos() {
     touch.addEventListener('change',sync);
     return ()=>{
       touch.removeEventListener('change',sync);
+      row.classList.remove('motion-ready');
       disableDrag();
       visible.disconnect();
       center.disconnect();
     };
   },[]);
 
-  return <ul className="client-list" ref={list} style={{'--brand-count':clients.length} as CSSProperties}>
-    {clients.map((client,index)=><li key={client.handle}
-      style={{'--phase':index+1-clients.length} as CSSProperties}>
+  return <ul className="client-list" ref={list}>
+    {clients.map(client=><li key={client.handle}>
       <a className={'client-profile mark-'+client.style} draggable={false} href={'https://www.instagram.com/'+client.handle+'/'}
         target="_blank" rel="noopener noreferrer" aria-label={client.name+' Instagram profili (yeni sekme)'}>
         <img src={'/images/clients/'+client.logo} draggable={false} alt={client.name} loading="lazy" decoding="async"/>
@@ -152,7 +155,7 @@ export default function Portfolio({onPick}: {onPick:(service:string)=>void}) {
         <div className="film-bar"><h3 id="film-title">{film.title}</h3><span>16:9 · {film.time}</span>
           <button type="button" className="process-close" aria-label="Filmi kapat" autoFocus onClick={close}><X size={20}/></button>
         </div>
-        {failed ? <div className="film-error">Video burada oynatılamadı. <a href={film.url} target="_blank" rel="noopener noreferrer">Filmi ayrı sekmede açın ↗</a></div> :
+        {failed ? <div className="film-error">Önizleme yüklenemedi. <button type="button" className="text-link" onClick={()=>setFailed(false)}>Tekrar deneyin</button></div> :
           <video ref={video} src={film.url} autoPlay playsInline controls poster={trigger.current?.querySelector('img')?.currentSrc || film.poster}
             width="1280" height="720" onError={()=>setFailed(true)} aria-label={film.title+' — Belgeselden kesit'}>
             {film.captions && <track kind="captions" src={film.captions} srcLang="tr" label="Türkçe"/>}

@@ -1,3 +1,4 @@
+import CameraImage from './CameraImage.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 const scenes=[
@@ -36,7 +37,7 @@ export default function Equipment(){
  useEffect(()=>{
    const compact=matchMedia('(max-width: 760px), (max-height: 650px)');
    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-   const sync=()=>setMode(reduced.matches||document.documentElement.dataset.motion==='off'
+   const sync=()=>setMode(!('IntersectionObserver' in window)||!('ResizeObserver' in window)||reduced.matches||document.documentElement.dataset.motion==='off'
      ?'still':compact.matches?'stacked':'desktop');
    sync();
    compact.addEventListener('change',sync);
@@ -80,6 +81,7 @@ export default function Equipment(){
 
    const sticky=node.querySelector<HTMLElement>('.equipment-stage')!;
    const panels=[...node.querySelectorAll<HTMLElement>('.equipment-panel')];
+   panels.forEach((panel,i)=>panel.style.setProperty('--scene-index',String(i)));
    let frame=0,last=-1,lastStage=-1,visible=false,start=0,travel=1;
    const update=()=>{
      frame=0;
@@ -156,7 +158,6 @@ export default function Equipment(){
      </div>
      <div className="equipment-panels">{scenes.map((s,i)=>
        <article className={'equipment-panel scene-'+i} key={s.label}
-         style={{'--alpha':i===0?1:0,'--distance':-i,'--scene-index':i} as React.CSSProperties}
          aria-hidden={!linear&&active!==i}>
          <div className="equipment-copy">
            <p className="scene-label">0{i+1} — {s.label}</p>
@@ -169,8 +170,8 @@ export default function Equipment(){
          {i===4?<PostWorkspace/>:
            <div className="equipment-visual">
              <div className="object-orbit" aria-hidden="true"/>
-             <img className="equipment-object" srcSet={s.image==='camera-cutout.webp'?'/images/camera-720.webp 720w, /images/camera-1080.webp 1080w, /images/camera-cutout.webp 1785w':undefined} sizes={s.image==='camera-cutout.webp'?'(max-width:760px) 100vw, (max-width:1050px) 70vw, (max-width:1666px) 66vw, 1100px':undefined} src={'/images/'+s.image} alt={s.alt}
-               width="1200" height="1000" loading="lazy" decoding="async"/>
+             {s.image==='camera-cutout.webp' ? <CameraImage alt={s.alt}/> :
+               <img className="equipment-object" src={'/images/'+s.image} alt={s.alt} width="1200" height="1000" loading="lazy" decoding="async"/>}
              <span className="equipment-name">{s.name}</span>
            </div>
          }

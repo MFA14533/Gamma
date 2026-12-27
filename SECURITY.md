@@ -1,21 +1,8 @@
-# Security Policy
+# Gamma Productions güvenlik bildirimleri
 
-## Supported Versions
+Güncel sürüm [gammaproductions.net](https://gammaproductions.net/) üzerinde yayımlanır.
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+Şüpheli bir davranış fark ederseniz lütfen [info@gammaproductions.net](mailto:info@gammaproductions.net) adresine sayfa bağlantısını, kullandığınız tarayıcıyı ve gözleminizi yazın. Bağlantıdaki özel bilgileri ve ekran görüntülerindeki kişisel verileri paylaşmadan önce kaldırın. Parola, doğrulama kodu veya müşteri verisi göndermeyin.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+Teklif formu bilgileri WhatsApp mesaj taslağına aktarır. Site mesajı kendiliğinden göndermez. Projeye ait gizli belgeleri veya ödeme bilgilerini formda paylaşmayın.
 
-## Reporting a Vulnerability
-
-Use this section to tell people how to report a vulnerability.
-
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.

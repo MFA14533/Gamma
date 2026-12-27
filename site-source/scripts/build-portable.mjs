@@ -1,3 +1,4 @@
+import { protectPage } from './delivery.mjs';
 import fs from 'node:fs';
 import { buildServicePages } from './service-pages.mjs';
 import path from 'node:path';
@@ -23,7 +24,6 @@ const revision=file=>createHash('sha256').update(fs.readFileSync(file)).digest('
 const cssUrl='/assets/style.css?v='+revision('dist/assets/style.css'),jsUrl='/assets/app.js?v='+revision('dist/assets/app.js');
 const data=add(path.join(root,'src/data/services.ts')), inquiry=add(path.join(root,'src/data/inquiry.ts'));
 const {services,quickQuoteUrl}=vm.runInNewContext(`${runtime()};({services:__r(${data}).services,quickQuoteUrl:__r(${inquiry}).quickQuoteUrl})`);
-const template=buildServicePages(fs.readFileSync('index.html','utf8'),services,quickQuoteUrl).replace('<div id="root"></div>',`<div id="root">${html}</div>`).replace('</head>',`<link rel="stylesheet" href="${cssUrl}"/></head>`).replace('<script type="module" src="/src/main.tsx"></script>',`<script defer src="${jsUrl}"></script>`);fs.writeFileSync('dist/index.html',template);new vm.Script(fs.readFileSync('dist/assets/app.js','utf8'));console.log('Built and syntax checked. Pre-rendered HTML:',html.length,'characters.');
-
-
-
+const template=buildServicePages(fs.readFileSync('index.html','utf8'),services,quickQuoteUrl).replace('<div id="root"></div>',`<div id="root">${html}</div>`).replace('</head>',`<link rel="stylesheet" href="${cssUrl}"/></head>`).replace('<script type="module" src="/src/main.tsx"></script>',`<script defer src="${jsUrl}"></script>`);
+fs.writeFileSync('dist/index.html',protectPage(template,true));
+new vm.Script(fs.readFileSync('dist/assets/app.js','utf8'));console.log('Built and syntax checked. Pre-rendered HTML:',html.length,'characters.');

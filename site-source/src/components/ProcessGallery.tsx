@@ -73,14 +73,16 @@ export default function ProcessGallery(){
    lastWidth=width;
    onScroll();
   };
-  const resize=new ResizeObserver(onResize);
+  const resize=typeof ResizeObserver==='function'?new ResizeObserver(onResize):null;
+  if(!resize)window.addEventListener('resize',onResize);
   onResize();
   track?.addEventListener('scroll',onScroll,{passive:true});
-  if(track)resize.observe(track);
+  if(track)resize?.observe(track);
   return()=>{
    cancelAnimationFrame(frame);
    track?.removeEventListener('scroll',onScroll);
-   resize.disconnect();
+   resize?.disconnect();
+   window.removeEventListener('resize',onResize);
    positions.current=[];
    if(dialog.open)dialog.close();
    document.body.style.overflow=oldOverflow;

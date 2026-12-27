@@ -1,0 +1,3 @@
+# GitHub Pages integrity checks depend on the same bytes on Windows and Linux.
+/assets/*.js text eol=lf
+/assets/*.css text eol=lf

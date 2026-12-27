@@ -1,3 +1,4 @@
+import { protectPage } from './delivery.mjs';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { transformSync } from 'esbuild';
@@ -17,7 +18,8 @@ function render(s, all, business, css, quickQuoteUrl) {
   if (!fs.existsSync('dist'+image)) throw Error('Missing still '+image);
   const url = business.url+s.slug+'/';
   const imgUrl = business.url+image.slice(1);
-  const {hasOfferCatalog, '@context':context, ...provider} = business;
+  const {'@context':context, ...provider} = business;
+  delete provider.hasOfferCatalog;
   const data = {
     '@context':context,
     '@graph':[
@@ -114,7 +116,7 @@ export function buildServicePages(home, services, quickQuoteUrl) {
   const cssUrl='/assets/service.css?v='+createHash('sha256').update(css).digest('hex').slice(0,12);
   for(const service of services) {
     fs.mkdirSync('dist/'+service.slug,{recursive:true});
-    fs.writeFileSync('dist/'+service.slug+'/index.html',render(service,services,business,cssUrl,quickQuoteUrl));
+    fs.writeFileSync('dist/'+service.slug+'/index.html',protectPage(render(service,services,business,cssUrl,quickQuoteUrl)));
   }
   const urls=[business.url,...slugs.map(slug=>business.url+slug+'/')];
   const sitemap=['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

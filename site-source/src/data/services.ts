@@ -64,7 +64,7 @@ export const services = [
     "title": "Yaratıcı Prodüksiyon",
     "tag": "ÖZEL PROJELER",
     "image": "cinema.webp",
-    "text": "Bir kısa film, lansman ya da canlı yayın için fikriniz mi var? İçeriğinize uygun anlatım biçimini belirliyor, çekimi, hareketli grafikleri ve yayın hazırlığını tek bir planda topluyoruz.",
+    "text": "Bir belgesel, kısa film, lansman ya da canlı yayın için fikriniz mi var? İçeriğinize uygun anlatım biçimini belirliyor, çekimi, hareketli grafikleri ve yayın hazırlığını tek bir planda topluyoruz.",
     "items": [
       "Kısa film",
       "Hareketli grafik",

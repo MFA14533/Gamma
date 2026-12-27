@@ -33,7 +33,7 @@ export function useSiteMotion() {
 
   // On supported browsers the compositor can drive the progress bar without scroll events.
   useEffect(() => {
-    if (off || CSS.supports('animation-timeline: scroll()')) return;
+    if (off || !('ResizeObserver' in window) || CSS.supports('animation-timeline: scroll()')) return;
     const bar = document.querySelector<HTMLElement>('.reading-progress');
     let frame = 0, max = 1;
     const paint = () => {
@@ -57,6 +57,7 @@ export function useSiteMotion() {
   }, [off]);
 
   useEffect(() => {
+    if (!('IntersectionObserver' in window)) return;
     const contact = document.querySelector('#contact');
     const heroActions = document.querySelector('.hero-actions');
     const root = document.documentElement;
@@ -72,7 +73,7 @@ export function useSiteMotion() {
   }, []);
 
   useEffect(() => {
-    if (off || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (off || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     // Leave the text painted when coming from a direct link or restoring a previous position.
     const running = new Set<Animation>();
     const observer = new IntersectionObserver(entries => {

@@ -42,7 +42,7 @@ export const films = documentaries.map(entry=>({
   url:'/media/'+entry.slug+'.mp4',
   poster:'/media/'+entry.slug+'.webp',
   smallPoster:'/media/'+entry.slug+'-640.webp',
-  service:'Kurumsal Tanıtım Filmi'
+  service:'Yaratıcı Prodüksiyon'
 }));
 export type Film = typeof films[number];
 
