@@ -13,10 +13,12 @@ import { ArrowUpRight, ArrowDown, Menu, X, Plus, MessageCircle, Phone, Mail, Ins
 
 
 export default function App(){
- const [menu,setMenu]=useState(false),[service,setService]=useState<string>(''),[ready,setReady]=useState(false),[messageUrl,setMessageUrl]=useState('');
+ const [menu,setMenu]=useState(false),[service,setService]=useState<string>('');
+ const [formState,setFormState]=useState<'loading'|'embedded'|'ready'|'prepared'>('loading');
+ const ready=formState==='ready'||formState==='prepared';
  const quickQuote=useRef<HTMLAnchorElement>(null);
  useEffect(()=>{
-   setReady(true);
+   setFormState(window.self===window.top?'ready':'embedded');
    const slug=new URLSearchParams(window.location.search).get('hizmet');
    const selected=services.find(item=>item.slug===slug);
    if(selected)setService(selected.title);
@@ -47,7 +49,7 @@ export default function App(){
  },[menu]);
  const pick=(value:string)=>{
    setService(value);
-   setMessageUrl('');
+   setFormState(state=>state==='prepared'?'ready':state);
    requestAnimationFrame(()=>{
      const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.motion==='off';
      quickQuote.current?.focus({preventScroll:true});
@@ -56,6 +58,7 @@ export default function App(){
  };
  function submit(e:FormEvent<HTMLFormElement>){
    e.preventDefault();
+   if(!ready||window.self!==window.top)return;
    const form=e.currentTarget;
    const name=form.elements.namedItem('name') as HTMLInputElement;
    const message=form.elements.namedItem('message') as HTMLTextAreaElement;
@@ -63,8 +66,10 @@ export default function App(){
    message.setCustomValidity(message.value.trim().length>=10?'':'Projenizi en az 10 karakterle anlatın.');
    if(!form.reportValidity())return;
    const url=buildInquiryUrl(new FormData(form),service);
-   setMessageUrl(url);
-   window.open(url,'_blank','noopener,noreferrer');
+   // Rebuild from the fields on retry. Never place personal data in a page link or component state.
+   setFormState('prepared');
+   if((e.nativeEvent as SubmitEvent).submitter?.id==='retry-inquiry')window.location.assign(url);
+   else window.open(url,'_blank','noopener,noreferrer');
  }
  useEffect(()=>{const context=(document as Document&{modelContext?:{registerTool:(tool:unknown,options:unknown)=>Promise<void>|void}}).modelContext;if(!context?.registerTool)return;const abort=new AbortController();Promise.resolve(context.registerTool({name:'prepare_project_inquiry',description:'Select a production service and open the contact form. Does not send a message.',inputSchema:{type:'object',properties:{service:{type:'string',enum:services.map(x=>x.title)}},required:['service'],additionalProperties:false},annotations:{readOnlyHint:false},execute:async(input:{service:string})=>{if(!input||!services.some(x=>x.title===input.service))throw new Error('Geçersiz hizmet');pick(input.service);await new Promise(requestAnimationFrame);return{service:input.service,status:'form_ready',message_sent:false}}},{signal:abort.signal})).catch(()=>{});return()=>abort.abort()},[]);
  return <><div className="reading-progress" aria-hidden="true"/>{motionButton}<a className="skip" href="#main">İçeriğe geç</a><header><a className="brand" href="#home" onClick={()=>setMenu(false)} aria-label="Gamma Productions ana sayfa"><img src="/images/gamma-logo.webp" alt="" width="50" height="40"/><span>GAMMA<small>PRODUCTIONS</small></span></a><button ref={menuButton} className="menu-toggle" aria-label="Menüyü aç/kapat" aria-controls="main-navigation" aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button><nav id="main-navigation" className={menu?'open':''}>{[['portfolio','Çalışmalar'],['services','Hizmetler'],['process','Yapım süreci'],['production','Ekipman'],['about','Stüdyo']].map(([id,label])=><a key={id} href={'#'+id} onClick={()=>setMenu(false)}>{label}</a>)}<a className="nav-contact" href="#contact" onClick={()=>setMenu(false)}>Teklif alın <ArrowUpRight size={17}/></a>{motionButton}</nav></header>
@@ -89,9 +94,9 @@ export default function App(){
  <Equipment/>
  <section className="section studio" id="about"><p className="eyebrow">05 / STÜDYO</p><div className="studio-grid"><div><h2>Sadece görüntü değil.<br/><span>Bir bakış açısı.</span></h2><div className="studio-mark" aria-hidden="true"><img src="/images/gamma-logo.webp" alt="" loading="lazy"/><span>GAMMA<br/>PRODUCTIONS</span></div></div><div><p className="lead">İlk görüşmeden son kareye aynı ekiple çalışırsınız.</p><p>Gamma Productions, Elazığ merkezli üç kişilik bir film ve video prodüksiyon stüdyosu. Önce markanızı, izleyicinizi ve filmin nerede gösterileceğini konuşuyoruz.</p><p>Çekim planını hazırlayan, kameranın arkasına geçen ve kurguyu yapan kişilerle doğrudan iletişim kurarsınız. Set günü plan değişirse ya da ilk kurguda yeni bir fikir doğarsa birlikte karar veririz.</p><a className="studio-instagram" href="https://www.instagram.com/gamma_productions03/" target="_blank" rel="noopener noreferrer"><Instagram size={22}/><span>Setten kareler, son işler ve kamera arkası<strong>Instagram’da Gamma Productions ↗</strong></span></a><TeamProfiles/></div></div></section>
  <section className="section contact" id="contact"><div className="contact-grid"><div><p className="eyebrow">06 / İLETİŞİM</p><h2>Hikâyenizi<br/><span>birlikte çekelim.</span></h2><p>Ne çekmek istediğinizi, yeri ve varsa tarihi yazın. Çekim planını ve bütçeyi birlikte netleştirelim.</p><a className="button red quick-quote" ref={quickQuote} href={quickQuoteUrl(service)} target="_blank" rel="noopener noreferrer"><MessageCircle size={20}/><span>WhatsApp’tan teklif alın{service&&<small>{service}</small>}</span></a><a href="#project-form" className="brief-link">Proje detaylarını yazın <ArrowDown size={16}/></a><div className="contact-links"><a href="tel:+905393231002"><Phone size={18}/><span>+90 539 323 10 02</span><ArrowUpRight size={18}/></a><a href="mailto:info@gammaproductions.net"><Mail size={18}/><span>info@gammaproductions.net</span><ArrowUpRight size={18}/></a></div><a className="instagram-contact" href="https://www.instagram.com/gamma_productions03/" target="_blank" rel="noopener noreferrer"><Instagram size={23}/><span><strong>Instagram’dan yazın</strong><small>@gamma_productions03</small></span><ArrowUpRight size={20}/></a><p className="location">Elazığ ve çevre iller · Randevuyla çalışıyoruz</p></div><form id="project-form" method="post" tabIndex={-1} aria-label="Proje detayları" onSubmit={submit} onChange={e=>{
-   setMessageUrl('');
+   setFormState(state=>state==='prepared'?'ready':state);
    if(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)e.target.setCustomValidity('');
- }}><fieldset disabled={!ready} className="project-fields"><div className="form-row"><label>Ad soyad <span>*</span><input required name="name" autoComplete="name" placeholder="Adınız ve soyadınız" maxLength={100}/></label><label>Şirket<input name="company" autoComplete="organization" placeholder="Markanız / şirketiniz" maxLength={100}/></label></div><label>E-posta (isteğe bağlı)<input type="email" name="email" autoComplete="email" placeholder="siz@sirketiniz.com" maxLength={150}/></label><label>Nasıl yardımcı olabiliriz?<select value={service} onChange={e=>{setService(e.target.value);setMessageUrl('')}} name="service"><option value="">Henüz karar vermedim</option>{services.map(s=><option key={s.title}>{s.title}</option>)}</select></label><label>Projenizi anlatın <span>*</span><textarea required name="message" rows={4} minLength={10} aria-describedby="message-help" maxLength={2500} placeholder="Aklınızdaki fikir, çekim yeri ve hedeflediğiniz tarih…"/><small id="message-help">En az 10 karakter</small></label><button type="submit" className="button red">WhatsApp’ta teklif iste <MessageCircle size={20}/></button></fieldset><p className="form-note">Butona bastığınızda bilgileriniz mesaj taslağı olarak WhatsApp’a aktarılır. Mesajı kontrol edip siz gönderirsiniz.</p><p className="form-alternative">Form açılmıyorsa <a href={quickQuoteUrl(service)} target="_blank" rel="noopener noreferrer">WhatsApp’tan doğrudan yazın</a>.</p>{messageUrl&&<p role="status" className="form-status">Mesajınız hazırlandı. Açılan WhatsApp penceresinde kontrol edip gönderebilirsiniz. Pencere açılmadıysa <a href={messageUrl} target="_blank" rel="noopener noreferrer">hazırlanan mesajı yeniden açın</a>.</p>}</form></div></section>
+ }}><fieldset disabled={!ready} className="project-fields"><div className="form-row"><label>Ad soyad <span>*</span><input required name="name" autoComplete="name" placeholder="Adınız ve soyadınız" maxLength={100}/></label><label>Şirket<input name="company" autoComplete="organization" placeholder="Markanız / şirketiniz" maxLength={100}/></label></div><label>E-posta (isteğe bağlı)<input type="email" name="email" autoComplete="email" placeholder="siz@sirketiniz.com" maxLength={150}/></label><label>Nasıl yardımcı olabiliriz?<select value={service} onChange={e=>{setService(e.target.value)}} name="service"><option value="">Henüz karar vermedim</option>{services.map(s=><option key={s.title}>{s.title}</option>)}</select></label><label>Projenizi anlatın <span>*</span><textarea required name="message" rows={4} minLength={10} aria-describedby="message-help" maxLength={2500} placeholder="Aklınızdaki fikir, çekim yeri ve hedeflediğiniz tarih…"/><small id="message-help">En az 10 karakter</small></label><button type="submit" className="button red">WhatsApp’ta teklif iste <MessageCircle size={20}/></button></fieldset><p className="form-note">Butona bastığınızda bilgileriniz mesaj taslağı olarak WhatsApp’a aktarılır. Mesajı kontrol edip siz gönderirsiniz.</p>{formState==='embedded'?<p className="form-alternative">Proje bilgilerinizi girmek için <a href="https://gammaproductions.net/#project-form" target="_blank" rel="noopener noreferrer">formu Gamma Productions sitesinde açın</a>.</p>:<p className="form-alternative">Form açılmıyorsa <a href={quickQuoteUrl(service)} target="_blank" rel="noopener noreferrer">WhatsApp’tan doğrudan yazın</a>.</p>}{formState==='prepared'&&<p role="status" className="form-status">Mesajınız hazırlandı. Açılan WhatsApp penceresinde kontrol edip gönderebilirsiniz. Pencere açılmadıysa <button type="submit" id="retry-inquiry">bu sekmede yeniden açın</button>.</p>}</form></div></section>
  </main><footer><a className="footer-word" href="#home">GAMMA<span>↗</span></a><div className="footer-bottom"><span>© 2026 Gamma Productions</span><span>Sinematografi & Video Prodüksiyon · Elazığ</span><a href="#home">Başa dön ↑</a></div></footer><a className="floating-contact" href="#contact" onClick={()=>setMenu(false)} aria-label="Hikâyenizi birlikte çekelim"><MessageCircle size={22}/><span>Hikâyenizi birlikte çekelim</span></a>
 </>;
 }

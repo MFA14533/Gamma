@@ -9,13 +9,16 @@ export function protectPage(html, interactive = false) {
     "object-src 'none'",
     "form-action 'none'",
     "frame-src 'none'",
+    "worker-src 'none'",
+    "manifest-src 'none'",
     "script-src " + (interactive ? "'self'" : "'none'"),
     "script-src-attr 'none'",
     "style-src 'self'",
+    "style-src-attr 'none'",
     "font-src 'self'",
     "img-src 'self'",
-    "media-src 'self'",
-    "connect-src 'self'",
+    "media-src " + (interactive ? "'self'" : "'none'"),
+    "connect-src 'none'",
     'upgrade-insecure-requests'
   ].join('; ');
   const meta = '<meta http-equiv="Content-Security-Policy" content="' + policy + '">' +

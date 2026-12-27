@@ -1,2 +1,10 @@
-import fs from 'node:fs';import path from 'node:path';
-const root=path.resolve('..');if(!fs.existsSync('dist/index.html')||!fs.existsSync(path.join(root,'CNAME')))throw new Error('Run from site-source after building; repository CNAME required.');for(const name of fs.readdirSync('dist')){if(name==='.openai')continue;fs.cpSync(path.join('dist',name),path.join(root,name),{recursive:true})}console.log('Published build copied to GitHub Pages root.');
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+import { checkDomain, copyFiles, releaseFiles } from './public-files.mjs';
+
+const root = path.resolve('..');
+checkDomain(root);
+const files = releaseFiles('public', 'dist');
+execFileSync(process.execPath, ['--test', 'scripts/check-release.mjs', 'scripts/public-files.test.mjs'], { stdio: 'inherit' });
+copyFiles('dist', root, files);
+console.log('Verified build copied to GitHub Pages root.');

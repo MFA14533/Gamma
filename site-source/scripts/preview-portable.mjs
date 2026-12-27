@@ -1,3 +1,12 @@
-import http from 'node:http';import fs from 'node:fs';import path from 'node:path';
-const root=path.resolve('dist');const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.woff2':'font/woff2','.mp4':'video/mp4','.vtt':'text/vtt','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.xml':'application/xml','.txt':'text/plain'};
-http.createServer((req,res)=>{const url=decodeURIComponent(new URL(req.url,'http://localhost').pathname);const file=path.resolve(root,'.'+(url.endsWith('/')?url+'index.html':url));if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}try{const data=fs.readFileSync(file);res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(data)}catch{res.writeHead(404).end('Not found')}}).listen(5173,'127.0.0.1',()=>console.log('Local: http://127.0.0.1:5173'));
+import { preview } from 'vite';
+import { releaseFiles } from './public-files.mjs';
+
+// Serve only a complete production build, on loopback, with range requests for films.
+releaseFiles('public', 'dist');
+const server = await preview({
+  appType: 'mpa',
+  preview: { host: '127.0.0.1', port: 5173, strictPort: true, cors: false,
+    headers: { 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' }
+  }
+});
+server.printUrls();

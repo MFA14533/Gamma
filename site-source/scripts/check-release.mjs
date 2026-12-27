@@ -92,3 +92,55 @@ test('media stays on demand, documentary inquiries and client references match',
   assert.equal(home.match(/<source media="\(max-width:760px\)"[^>]*1080w"/g)?.length,2);
 });
 
+test('only the expected application bundle, stylesheet and structured data may load', () => {
+  for (const [url, html] of pages) {
+    const interactive = url === base;
+    const policy = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/)[1].split('; ');
+    for (const directive of ['worker-src', 'manifest-src', 'frame-src', 'connect-src', 'style-src-attr']) {
+      assert(policy.includes(directive + " 'none'"), directive);
+    }
+    for (const kind of ['script', 'media']) {
+      assert(policy.includes(kind + '-src ' + (interactive ? "'self'" : "'none'")), url);
+    }
+    const code = html.replace(/<script type="application\/ld\+json">([^<]+)<\/script>/g, (_, json) => {
+      JSON.parse(json);
+      return '';
+    });
+    const scripts = code.match(/<script\b/gi) || [];
+    assert.equal(scripts.length, interactive ? 1 : 0, url);
+    if (interactive) assert.match(code, /<script defer src="\/assets\/app\.js\?v=[a-f0-9]{12}" integrity="sha384-[a-zA-Z0-9+/]{64}"><\/script>/);
+    const sheets = code.match(/<link\b[^>]*stylesheet[^>]*>/gi) || [];
+    assert.equal(sheets.length, 1, url);
+    assert(sheets[0].includes('href="/assets/' + (interactive ? 'style' : 'service') + '.css?v='));
+    assert(!/<(?:iframe|base|embed|object|style)\b/i.test(code));
+  }
+});
+
+test('no external media or unexpected contact destinations are included', () => {
+  for (const [url, html] of pages) {
+    for (const [, attr, raw] of html.matchAll(/\s(src|poster|href)="([^"]+)"/gi)) {
+      const dest = new URL(raw, url);
+      if (dest.origin + '/' === base) continue;
+      assert.equal(attr, 'href');
+      assert(!dest.username && !dest.password);
+      if (dest.origin === 'https://wa.me') assert.equal(dest.pathname, '/905393231002');
+      else if (dest.origin !== 'https://www.instagram.com') {
+        assert(['tel:+905393231002', 'mailto:info@gammaproductions.net'].includes(raw), raw);
+      }
+    }
+  }
+});
+
+test('the aerial scene sits between the gimbal and post, with a lightweight local image', () => {
+  const scenes = [...home.matchAll(/<article class="equipment-panel scene-([\w-]+)"[^>]*>([\s\S]*?)<\/article>/g)];
+  assert.deepEqual(scenes.map(scene => scene[1]), ['0', '1', '2', '3', 'aerial', 'post']);
+  assert(scenes[3][2].includes('DJI RS 4 Pro'));
+  assert(scenes[4][2].includes('DJI Mini 5 Pro'));
+  assert.match(scenes[4][2], /src="\/images\/dji-mini-5-pro.webp"[^>]+loading="lazy" decoding="async"/);
+  const picture = readFileSync('dist/images/dji-mini-5-pro.webp');
+  assert.equal(picture.toString('ascii', 8, 12), 'WEBP');
+  assert(picture.length < 100 * 1024);
+  assert(scenes[5][2].includes('DaVinci Resolve Studio'));
+  assert(pages.get(base + 'elazig-drone-cekimi/').includes('DJI Mini 5 Pro'));
+});
+

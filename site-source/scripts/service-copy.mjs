@@ -53,6 +53,7 @@ export const stories = {
       ['Planları birleştiriyoruz', 'Havadan genel görünümü yerden çekilen detaylarla tamamlayabiliriz. İlan, kurumsal web sitesi veya sosyal medya için uygun kadrajı ve süreyi seçiyoruz.']
     ],
     faq: [
+      ['Hangi drone ile çekim yapıyorsunuz?', 'DJI Mini 5 Pro kullanıyoruz. 1 inç sensörle 4K HDR görüntü alabiliyoruz. Kamerayı dikey konuma çevirerek Reels için kadrajı çekim sırasında kuruyoruz.'],
       ['Drone çekimi ücreti nasıl hesaplanır?', 'Çekim noktalarının birbirine uzaklığı, sahada gereken süre, izin hazırlığı ve istenen kurgu fiyatı etkiler. Birden fazla mülk varsa konumlarını birlikte gönderebilirsiniz.'],
       ['Her konumda çekim yapılabiliyor mu?', 'Önce konuma özel kısıtları ve izin durumunu inceliyoruz. Uçuşa uygun olmayan yerler için yerden geniş açı veya farklı bir bakış noktası önerebiliriz.'],
       ['Hava koşulları değişirse ne olur?', 'Çekim için uygun koşullar sağlanmazsa alternatif gün ya da saat planlıyoruz. İlan veya açılış tarihiniz sabitse bunu ilk görüşmede paylaşın.']

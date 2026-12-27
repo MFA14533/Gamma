@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "node scripts/build-portable.mjs",
-    "test": "tsc --noEmit -p tsconfig.app.json && node --test scripts/check-release.mjs",
+    "test": "tsc --noEmit -p tsconfig.app.json && node --test scripts/check-release.mjs scripts/public-files.test.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "build:vite": "vite build",

@@ -6,7 +6,8 @@ const scenes=[
  {label:'IŞIK',title:<>Gölgeyi kur.<br/><em>Hikâyeyi aç.</em></>,image:'light.webp',name:'Işık & atmosfer',copy:'Yüzü saran yumuşak bir ışık ya da keskin bir silüet. Işığın yönünü ve sertliğini sahnenin duygusuna göre seçiyoruz.',spec:'IŞIK TASARIMI / KONTROLLÜ KONTRAST',alt:'Reflektörlü profesyonel prodüksiyon ışığı'},
  {label:'SES',title:<>Görünmeyeni<br/><em>hissettir.</em></>,image:'sound.webp',name:'Ses & mekân',copy:'Bir nefes, bir adım, mekânın sesi. Görüntünün dışında kalan dünyayı, izleyicinin hikâyeye bağlandığı bir deneyime dönüştürüyoruz.',spec:'SES KAYDI / DİYALOG / ATMOSFER',alt:'Profesyonel shotgun mikrofon ve titreşim önleyici bağlantısı'},
  {label:'STABİLİTE',title:<>Akışta<br/><em>kal.</em></>,image:'rs4-pro.webp',name:'DJI RS 4 Pro',copy:'DJI RS 4 Pro ile yürüyüşte ve takip çekimlerinde kadrajı dengede tutuyoruz.',spec:'GIMBAL / DJI RS 4 PRO',alt:'Kamera takılı DJI RS 4 Pro üç eksenli gimbal stabilizatör'},
- {label:'POST PRODÜKSİYON',title:<>Hikâyeyi<br/><em>tamamla.</em></>,image:'postproduction-suite.webp',name:'Kurgu • Renk • Görsel efekt • Ses',copy:'Çekimde başlayan hikâyeyi kurgu masasında tamamlıyoruz. Ritmi, rengi, görsel efektleri ve sesi tek bir anlatıda buluşturuyoruz.',spec:'ÇEKİMDEN YAYINA / POST PRODÜKSİYON',alt:'Kurgu, renk ve ses çalışmalarını temsil eden sinematik post prodüksiyon çalışma ortamı'}
+ {kind:'aerial',label:'HAVA ÇEKİMİ',title:<>Kadrajı<br/><em>yükselt.</em></>,image:'dji-mini-5-pro.webp',name:'DJI Mini 5 Pro',copy:'DJI Mini 5 Pro ile binanın cephesinden ufka yükseliyor, mekânı çevresiyle birlikte gösteriyoruz.',spec:'1 İNÇ CMOS / 4K HDR / DİKEY ÇEKİM',alt:'Açık pervaneleri ve öndeki kamerasıyla DJI Mini 5 Pro drone'},
+ {kind:'post',label:'POST PRODÜKSİYON',title:<>Hikâyeyi<br/><em>tamamla.</em></>,image:'postproduction-suite.webp',name:'Kurgu • Renk • Görsel efekt • Ses',copy:'Çekimde başlayan hikâyeyi kurgu masasında tamamlıyoruz. Ritmi, rengi, görsel efektleri ve sesi tek bir anlatıda buluşturuyoruz.',spec:'ÇEKİMDEN YAYINA / POST PRODÜKSİYON',alt:'Kurgu, renk ve ses çalışmalarını temsil eden sinematik post prodüksiyon çalışma ortamı'}
 ];
 const postTools=[
  {title:'Kurgu & renk',detail:'Akıcı anlatı, tutarlı renk, sinematik görünüm.',tools:'Adobe Premiere Pro · DaVinci Resolve Studio'},
@@ -16,7 +17,9 @@ const postTools=[
 ];
 function PostWorkspace(){return <div className="post-workspace"><figure className="post-figure"><img className="post-image" src="/images/postproduction-suite.webp" alt="Kurgu, renk ve ses çalışmalarını temsil eden sinematik post prodüksiyon çalışma ortamı" width="1200" height="800" loading="lazy" decoding="async"/><figcaption>POST PRODÜKSİYON / TEMSİLİ ÇALIŞMA ORTAMI</figcaption></figure><dl className="post-toolkit">{postTools.map(tool=><div key={tool.title}><dt>{tool.title}</dt><dd>{tool.detail}<span>{tool.tools}</span></dd></div>)}</dl></div>}
 function ScenePreview({index}:{index:number}){
- const inPost=index===4;
+ const {kind}=scenes[index];
+ if(kind==='aerial')return <a className="scene-preview" href="/elazig-drone-cekimi/">Drone çekimini incele<ArrowUpRight size={17} aria-hidden="true"/></a>;
+ const inPost=kind==='post';
  const label=inPost?'Renk çalışmasını gör':'Sette gör';
  return <button type="button" className="scene-preview" aria-haspopup="dialog" aria-controls="process-dialog"
    aria-label={label+' — '+scenes[index].name}
@@ -81,6 +84,7 @@ export default function Equipment(){
 
    const sticky=node.querySelector<HTMLElement>('.equipment-stage')!;
    const panels=[...node.querySelectorAll<HTMLElement>('.equipment-panel')];
+   node.style.setProperty('--scene-steps',String(scenes.length-1));
    panels.forEach((panel,i)=>panel.style.setProperty('--scene-index',String(i)));
    let frame=0,last=-1,lastStage=-1,visible=false,start=0,travel=1;
    const update=()=>{
@@ -157,21 +161,21 @@ export default function Equipment(){
        <span className="scene-counter">0{active+1} <i>/ 0{scenes.length}</i></span>
      </div>
      <div className="equipment-panels">{scenes.map((s,i)=>
-       <article className={'equipment-panel scene-'+i} key={s.label}
+       <article className={'equipment-panel scene-'+(s.kind??i)} key={s.label}
          aria-hidden={!linear&&active!==i}>
          <div className="equipment-copy">
            <p className="scene-label">0{i+1} — {s.label}</p>
            <h2>{s.title}</h2>
            <p className="scene-description">{s.copy}</p>
            <span className="scene-spec">{s.spec}</span>
-           {i===4&&<p className="post-method">Son kurguyu yayınlayacağınız her mecra için ayrı ayrı hazırlıyoruz.</p>}
+           {s.kind==='post'&&<p className="post-method">Son kurguyu yayınlayacağınız her mecra için ayrı ayrı hazırlıyoruz.</p>}
            {linear&&<ScenePreview index={i}/>}
          </div>
-         {i===4?<PostWorkspace/>:
+         {s.kind==='post'?<PostWorkspace/>:
            <div className="equipment-visual">
              <div className="object-orbit" aria-hidden="true"/>
              {s.image==='camera-cutout.webp' ? <CameraImage alt={s.alt}/> :
-               <img className="equipment-object" src={'/images/'+s.image} alt={s.alt} width="1200" height="1000" loading="lazy" decoding="async"/>}
+               <img className="equipment-object" src={'/images/'+s.image} alt={s.alt} width={s.kind==='aerial'?576:1200} height={s.kind==='aerial'?576:1000} loading="lazy" decoding="async"/>}
              <span className="equipment-name">{s.name}</span>
            </div>
          }
