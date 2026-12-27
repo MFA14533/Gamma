@@ -4,6 +4,7 @@ export const services = [
     "title": "Reklam Filmi",
     "tag": "ÜRÜN VE MARKA",
     "image": "product.webp",
+    "preview": "product-768.webp",
     "text": "Ürününüzü hangi özelliğiyle hatırlasınlar? Bu fikri kısa bir senaryoya dönüştürüyor, ürünü ışık ve yakın planlarla öne çıkarıyoruz. Filmi yayınlayacağınız mecraya göre farklı sürelerde hazırlıyoruz.",
     "items": [
       "Konsept ve senaryo",
@@ -28,6 +29,7 @@ export const services = [
     "title": "Drone Çekimi",
     "tag": "HAVADAN GÖRÜNTÜLEME",
     "image": "aerial.webp",
+    "preview": "aerial-768.webp",
     "text": "Tesisinizi, otelinizi ya da projenizi çevresiyle birlikte gösteriyoruz. Uçuş rotasını konuma, hava koşullarına ve gerekli izinlere göre planlıyor, hava çekimlerini yerden çekilen sahnelerle birleştiriyoruz.",
     "items": [
       "Hava çekimi",
@@ -64,6 +66,7 @@ export const services = [
     "title": "Yaratıcı Prodüksiyon",
     "tag": "ÖZEL PROJELER",
     "image": "cinema.webp",
+    "preview": "cinema-768.webp",
     "text": "Bir belgesel, kısa film, lansman ya da canlı yayın için fikriniz mi var? İçeriğinize uygun anlatım biçimini belirliyor, çekimi, hareketli grafikleri ve yayın hazırlığını tek bir planda topluyoruz.",
     "items": [
       "Kısa film",

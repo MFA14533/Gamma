@@ -1,0 +1,15 @@
+{
+  "description": "Gamma Productions - browser protections",
+  "expression": "(http.host in {\"gammaproductions.net\" \"www.gammaproductions.net\"} and not starts_with(http.request.uri.path, \"/.well-known/\") and not starts_with(http.request.uri.path, \"/cdn-cgi/\"))",
+  "action": "rewrite",
+  "action_parameters": {
+    "headers": {
+      "content-security-policy": { "operation": "add", "value": "frame-ancestors 'none'" },
+      "x-frame-options": { "operation": "set", "value": "DENY" },
+      "x-content-type-options": { "operation": "set", "value": "nosniff" },
+      "referrer-policy": { "operation": "set", "value": "same-origin" },
+      "permissions-policy": { "operation": "set", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()" }
+    }
+  },
+  "enabled": true
+}

@@ -134,7 +134,7 @@ export default function Portfolio({onPick}: {onPick:(service:string)=>void}) {
         onClick={e=>openFilm(work,e.currentTarget)}>
         <span className="film-poster">
           <img src={work.poster} alt="" srcSet={work.smallPoster+' 640w, '+work.poster+' '+work.posterWidth+'w'}
-            sizes="(max-width:760px) 88vw, (max-width:1024px) 430px, 37vw"
+            sizes="(max-width:760px) 88vw, 28vw"
             width="1280" height="720" loading="lazy" decoding="async"/>
         </span>
         <span className="film-play" aria-hidden="true"><Play size={18} fill="currentColor"/></span>

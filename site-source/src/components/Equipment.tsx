@@ -1,13 +1,49 @@
 import CameraImage from './CameraImage.tsx';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Plus, X } from 'lucide-react';
 const scenes=[
- {label:'GÖRÜNTÜ',title:<>Her detay.<br/><em>Bir duygu.</em></>,image:'camera-cutout.webp',name:'Blackmagic Cinema Camera 6K',copy:'Işığı, dokuyu ve hareketi aynı kadrajda buluşturuyoruz. Hikâyenin karakteri daha ilk planda ortaya çıkıyor.',spec:'SİNEMATOGRAFİ / BLACKMAGIC 6K',alt:'Blackmagic Cinema Camera 6K sinema kamerası'},
- {label:'IŞIK',title:<>Gölgeyi kur.<br/><em>Hikâyeyi aç.</em></>,image:'light.webp',name:'Işık & atmosfer',copy:'Yüzü saran yumuşak bir ışık ya da keskin bir silüet. Işığın yönünü ve sertliğini sahnenin duygusuna göre seçiyoruz.',spec:'IŞIK TASARIMI / KONTROLLÜ KONTRAST',alt:'Reflektörlü profesyonel prodüksiyon ışığı'},
- {label:'SES',title:<>Görünmeyeni<br/><em>hissettir.</em></>,image:'sound.webp',name:'Ses & mekân',copy:'Bir nefes, bir adım, mekânın sesi. Görüntünün dışında kalan dünyayı, izleyicinin hikâyeye bağlandığı bir deneyime dönüştürüyoruz.',spec:'SES KAYDI / DİYALOG / ATMOSFER',alt:'Profesyonel shotgun mikrofon ve titreşim önleyici bağlantısı'},
- {label:'STABİLİTE',title:<>Akışta<br/><em>kal.</em></>,image:'rs4-pro.webp',name:'DJI RS 4 Pro',copy:'DJI RS 4 Pro ile yürüyüşte ve takip çekimlerinde kadrajı dengede tutuyoruz.',spec:'GIMBAL / DJI RS 4 PRO',alt:'Kamera takılı DJI RS 4 Pro üç eksenli gimbal stabilizatör'},
- {kind:'aerial',label:'HAVA ÇEKİMİ',title:<>Kadrajı<br/><em>yükselt.</em></>,image:'dji-mini-5-pro.webp',name:'DJI Mini 5 Pro',copy:'DJI Mini 5 Pro ile binanın cephesinden ufka yükseliyor, mekânı çevresiyle birlikte gösteriyoruz.',spec:'1 İNÇ CMOS / 4K HDR / DİKEY ÇEKİM',alt:'Açık pervaneleri ve öndeki kamerasıyla DJI Mini 5 Pro drone'},
- {kind:'post',label:'POST PRODÜKSİYON',title:<>Hikâyeyi<br/><em>tamamla.</em></>,image:'postproduction-suite.webp',name:'Kurgu • Renk • Görsel efekt • Ses',copy:'Çekimde başlayan hikâyeyi kurgu masasında tamamlıyoruz. Ritmi, rengi, görsel efektleri ve sesi tek bir anlatıda buluşturuyoruz.',spec:'ÇEKİMDEN YAYINA / POST PRODÜKSİYON',alt:'Kurgu, renk ve ses çalışmalarını temsil eden sinematik post prodüksiyon çalışma ortamı'}
+ {label:'GÖRÜNTÜ',title:<>Her detay.<br/><em>Bir duygu.</em></>,image:'camera-cutout.webp',name:'Blackmagic Cinema Camera 6K',copy:'Işığı, dokuyu ve hareketi aynı kadrajda buluşturuyoruz. Hikâyenin karakteri daha ilk planda ortaya çıkıyor.',spec:'SİNEMATOGRAFİ / BLACKMAGIC 6K',alt:'Blackmagic Cinema Camera 6K sinema kamerası',
+  features:[
+   ['6K Full Frame','36 × 24 mm sensörle portrelerde yüzü öne çıkarıp arka planı yumuşatıyoruz.'],
+   ['13 durak dinamik aralık','Aynı karede hem aydınlık bir pencerenin hem gölgede kalan yüzün ayrıntılarını koruyabiliyoruz.'],
+   ['Blackmagic RAW','Çekimden sonra beyaz dengesine ve renklere ince ayar yapabiliyoruz.']
+  ]
+ },
+ {label:'IŞIK',title:<>Gölgeyi kur.<br/><em>Hikâyeyi aç.</em></>,image:'light.webp',name:'Işık & atmosfer',copy:'Yüzü saran yumuşak bir ışık ya da keskin bir silüet. Işığın yönünü ve sertliğini sahnenin duygusuna göre seçiyoruz.',spec:'IŞIK TASARIMI / KONTROLLÜ KONTRAST',alt:'Reflektörlü profesyonel prodüksiyon ışığı',
+  features:[
+   ['Yumuşak ışık','Röportajlarda ışığı dağıtarak yüzdeki keskin gölgeleri yumuşatıyoruz.'],
+   ['Yönlü ışık','Işığı yandan vererek kumaşın dokusunu veya ürünün yüzeyini belirginleştiriyoruz.'],
+   ['Kontur ışığı','Arkadan gelen ince bir ışıkla kişiyi karanlık fondan ayırıyoruz.']
+  ]
+ },
+ {label:'SES',title:<>Görünmeyeni<br/><em>hissettir.</em></>,image:'sound.webp',name:'Ses & mekân',copy:'Bir nefes, bir adım, mekânın sesi. Görüntünün dışında kalan dünyayı, izleyicinin hikâyeye bağlandığı bir deneyime dönüştürüyoruz.',spec:'SES KAYDI / DİYALOG / ATMOSFER',alt:'Profesyonel shotgun mikrofon ve titreşim önleyici bağlantısı',
+  features:[
+   ['Yönlü mikrofon','Mikrofonu konuşmacıya yönelterek çevredeki seslerin kayıttaki payını azaltıyoruz.'],
+   ['Titreşim yalıtımı','Mikrofon bağlantısı, hareket sırasında oluşan titreşimlerin kayda geçmesini azaltıyor.'],
+   ['Ortam kaydı','Mekânın doğal sesini ayrıca kaydedip kurgu geçişlerinde sesin sürekliliğini koruyoruz.']
+  ]
+ },
+ {label:'STABİLİTE',title:<>Akışta<br/><em>kal.</em></>,image:'rs4-pro.webp',name:'DJI RS 4 Pro',copy:'DJI RS 4 Pro ile yürüyüşte ve takip çekimlerinde kadrajı dengede tutuyoruz.',spec:'GIMBAL / DJI RS 4 PRO',alt:'Kamera takılı DJI RS 4 Pro üç eksenli gimbal stabilizatör',
+  features:[
+   ['Üç eksenli dengeleme','Yürürken oluşan sarsıntıyı azaltıp hareket eden kişiyi akıcı biçimde takip ediyoruz.'],
+   ['4,5 kg taşıma kapasitesi','Kamera, objektif ve aksesuarları bu sınır içinde çekime göre seçiyoruz.'],
+   ['Dikey çekim','Kamerayı gimbal üzerinde dikey konumlandırarak telefon ekranı için kadraj kuruyoruz.']
+  ]
+ },
+ {kind:'aerial',label:'HAVA ÇEKİMİ',title:<>Kadrajı<br/><em>yükselt.</em></>,image:'dji-mini-5-pro.webp',name:'DJI Mini 5 Pro',copy:'DJI Mini 5 Pro ile binanın cephesinden ufka yükseliyor, mekânı çevresiyle birlikte gösteriyoruz.',spec:'1 İNÇ CMOS / 4K HDR / DİKEY ÇEKİM',alt:'Açık pervaneleri ve öndeki kamerasıyla DJI Mini 5 Pro drone',
+  features:[
+   ['1 inç CMOS sensör','Gün batımında binaların gölgede kalan cephelerindeki ayrıntıları yakalıyoruz.'],
+   ['4K HDR · 60 kare/sn','Akıcı geçişlerde hem parlak gökyüzünün hem de yerdeki gölgelerin ayrıntılarını koruyabiliyoruz.'],
+   ['Gerçek dikey çekim','Reels için kamerayı dikey konuma çeviriyoruz. Böylece yatay görüntüyü kırpmaya gerek kalmıyor.']
+  ]
+ },
+ {kind:'post',label:'POST PRODÜKSİYON',title:<>Hikâyeyi<br/><em>tamamla.</em></>,image:'postproduction-suite.webp',name:'Kurgu • Renk • Görsel efekt • Ses',copy:'Çekimde başlayan hikâyeyi kurgu masasında tamamlıyoruz. Ritmi, rengi, görsel efektleri ve sesi tek bir anlatıda buluşturuyoruz.',spec:'ÇEKİMDEN YAYINA / POST PRODÜKSİYON',alt:'Kurgu, renk ve ses çalışmalarını temsil eden sinematik post prodüksiyon çalışma ortamı',
+  features:[
+   ['Kurgu ve renk','Premiere Pro ile sahnenin ritmini kuruyor, DaVinci Resolve Studio ile çekimler arasında renk uyumu sağlıyoruz.'],
+   ['Animasyon ve 3D','After Effects ve Blender ile hareketli grafikler ve üç boyutlu ürün sahneleri hazırlıyoruz.'],
+   ['Ses tasarımı','Audition ile konuşmaları temizliyor, FL Studio ile müzik ve ses katmanlarını düzenliyoruz.']
+  ]
+ },
 ];
 const postTools=[
  {title:'Kurgu & renk',detail:'Akıcı anlatı, tutarlı renk, sinematik görünüm.',tools:'Adobe Premiere Pro · DaVinci Resolve Studio'},
@@ -29,6 +65,46 @@ function ScenePreview({index}:{index:number}){
    }))}>
    {label}<ArrowUpRight size={17} aria-hidden="true"/>
  </button>;
+}
+
+function SceneActions({index}:{index:number}){
+ const id='equipment-features-'+index;
+ return <div className="scene-actions">
+   <button type="button" className="scene-preview feature-trigger"
+     aria-label={'Özellikler — '+scenes[index].name} aria-haspopup="dialog" aria-controls={id}
+     onClick={()=>{
+       const panel=document.getElementById(id);
+       if(panel instanceof HTMLDialogElement&&!panel.open){
+         panel.showModal();
+         panel.scrollTop=0;
+       }
+     }}>
+     Özellikler<Plus size={17} aria-hidden="true"/>
+   </button>
+   <ScenePreview index={index}/>
+ </div>;
+}
+
+// Keep the sheets outside the moving panels, so that resizing never hides an open dialog.
+function FeatureSheet({index}:{index:number}){
+ const scene=scenes[index],id='equipment-features-'+index;
+ return <dialog id={id} className="equipment-sheet" aria-labelledby={id+'-title'}
+   onClick={event=>{
+     if(event.target!==event.currentTarget)return;
+     const {left,right,top,bottom}=event.currentTarget.getBoundingClientRect();
+     if(event.clientX<left||event.clientX>right||event.clientY<top||event.clientY>bottom)event.currentTarget.close();
+   }}>
+   <div className="feature-head">
+     <p>0{index+1} / {scene.label}</p>
+     <button type="button" aria-label="Özellikleri kapat" onClick={e=>e.currentTarget.closest('dialog')?.close()}>
+       <X size={20} aria-hidden="true"/>
+     </button>
+   </div>
+   <h2 id={id+'-title'}>{scene.kind==='post'?'Kurgu, renk ve ses':scene.name}</h2>
+   <dl>{scene.features.map(([title,detail])=>
+     <div key={title}><dt>{title}</dt><dd>{detail}</dd></div>
+   )}</dl>
+ </dialog>;
 }
 
 export default function Equipment(){
@@ -157,7 +233,7 @@ export default function Equipment(){
      <div className="scene-heading">
        <p className="eyebrow">04 / KADRAJIN ARKASINDA</p>
        <a className="services-shortcut" href="#about">Stüdyo ↓</a>
-       {!linear&&<ScenePreview index={active}/>}
+       {!linear&&<SceneActions index={active}/>}
        <span className="scene-counter">0{active+1} <i>/ 0{scenes.length}</i></span>
      </div>
      <div className="equipment-panels">{scenes.map((s,i)=>
@@ -169,7 +245,7 @@ export default function Equipment(){
            <p className="scene-description">{s.copy}</p>
            <span className="scene-spec">{s.spec}</span>
            {s.kind==='post'&&<p className="post-method">Son kurguyu yayınlayacağınız her mecra için ayrı ayrı hazırlıyoruz.</p>}
-           {linear&&<ScenePreview index={i}/>}
+           {linear&&<SceneActions index={i}/>}
          </div>
          {s.kind==='post'?<PostWorkspace/>:
            <div className="equipment-visual">
@@ -190,6 +266,7 @@ export default function Equipment(){
      </div>
      <p className="equipment-note">Set kareleri temsilidir. Ekipmanı projenin ihtiyacına göre seçiyoruz.</p>
    </div>
+   {scenes.map((scene,index)=><FeatureSheet key={scene.label} index={index}/>)}
  </section>
 }
 

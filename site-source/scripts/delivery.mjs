@@ -26,7 +26,11 @@ export function protectPage(html, interactive = false) {
   const secured = html.replace(/<meta charset="utf-8"\s*\/?>/i, tag => tag + meta);
   if (secured === html) throw Error('Missing charset before policy');
   // Integrity covers the exact bytes served, including line endings.
-  return secured.replace(/<(?:script defer src|link rel="stylesheet" href)="(\/assets\/[\w.-]+)(?:\?[^"]*)?"/g,
+  // Preserve strict script integrity and readable contact links when proxied.
+  const direct = secured
+    .replace(/<a href="mailto:[^"]+"[^>]*>[\s\S]*?<\/a>/g, "<!--email_off-->$&<!--/email_off-->")
+    .replace('<script defer src="', '<script data-cfasync="false" defer src="');
+  return direct.replace(/<(?:script data-cfasync="false" defer src|link rel="stylesheet" href)="(\/assets\/[\w.-]+)(?:\?[^"]*)?"/g,
     (start, file) => {
       const digest = createHash('sha384').update(readFileSync('dist' + file)).digest('base64');
       return start + ' integrity="sha384-' + digest + '"';

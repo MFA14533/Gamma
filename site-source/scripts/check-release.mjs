@@ -6,6 +6,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { buildInquiryUrl, quickQuoteUrl } from '../src/data/inquiry.ts';
 import { services } from '../src/data/services.ts';
 import { clients, films } from '../src/data/portfolio.ts';
+import rule from './cloudflare-headers.json' with { type: 'json' };
 
 const read = file => readFileSync('dist/' + file, 'utf8');
 const home = read('index.html');
@@ -50,7 +51,7 @@ test('policy precedes resources, external tabs are isolated and integrity matche
       assert(tag.includes('rel="noopener noreferrer"'),tag);
     }
     for(const [,json] of html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)) JSON.parse(json);
-    const assets=[...html.matchAll(/<(?:script defer src|link rel="stylesheet" href)="(\/assets\/[\w.-]+)\?[^"]+" integrity="sha384-([^"]+)"/g)];
+    const assets=[...html.matchAll(/<(?:script data-cfasync="false" defer src|link rel="stylesheet" href)="(\/assets\/[\w.-]+)\?[^"]+" integrity="sha384-([^"]+)"/g)];
     assert.equal(assets.length,url===base?2:1);
     for(const [,path,digest] of assets) {
       assert.equal(createHash('sha384').update(readFileSync('dist'+path)).digest('base64'),digest);
@@ -108,7 +109,7 @@ test('only the expected application bundle, stylesheet and structured data may l
     });
     const scripts = code.match(/<script\b/gi) || [];
     assert.equal(scripts.length, interactive ? 1 : 0, url);
-    if (interactive) assert.match(code, /<script defer src="\/assets\/app\.js\?v=[a-f0-9]{12}" integrity="sha384-[a-zA-Z0-9+/]{64}"><\/script>/);
+    if (interactive) assert.match(code, /<script data-cfasync="false" defer src="\/assets\/app\.js\?v=[a-f0-9]{12}" integrity="sha384-[a-zA-Z0-9+/]{64}"><\/script>/);
     const sheets = code.match(/<link\b[^>]*stylesheet[^>]*>/gi) || [];
     assert.equal(sheets.length, 1, url);
     assert(sheets[0].includes('href="/assets/' + (interactive ? 'style' : 'service') + '.css?v='));
@@ -142,5 +143,49 @@ test('the aerial scene sits between the gimbal and post, with a lightweight loca
   assert(picture.length < 100 * 1024);
   assert(scenes[5][2].includes('DaVinci Resolve Studio'));
   assert(pages.get(base + 'elazig-drone-cekimi/').includes('DJI Mini 5 Pro'));
+});
+
+test('all six equipment sheets are labelled, dismissible and have three descriptions', () => {
+  const panels = [...home.matchAll(/<dialog id="equipment-features-(\d+)" class="equipment-sheet"([^>]*)>([\s\S]*?)<\/dialog>/g)];
+  assert.equal(panels.length, 6);
+  for (const [i, [,index, attrs, panel]] of panels.entries()) {
+    assert.equal(String(i), index);
+    const title = 'equipment-features-' + index + '-title';
+    assert(attrs.includes('aria-labelledby="' + title + '"'));
+    assert(panel.includes('id="' + title + '"'));
+    assert(panel.includes('aria-label="Özellikleri kapat"'));
+    assert.equal(panel.match(/<dt>/g)?.length, 3);
+    assert.equal(panel.match(/<dd>/g)?.length, 3);
+  }
+  assert.match(home, /aria-controls="equipment-features-0"/);
+  assert.match(read('assets/style.css'), /prefers-reduced-motion:\s*no-preference/);
+});
+
+test('edge compatibility protects contact links and application integrity', () => {
+  for (const [url, html] of pages) {
+    assert.match(html, /<!--email_off--><a href="mailto:info@gammaproductions\.net">[\s\S]+?<\/a><!--\/email_off-->/, url);
+  }
+  assert.match(home, /<script data-cfasync="false" defer src="\/assets\/app\.js\?v=/);
+  const { headers } = rule.action_parameters;
+  assert.equal(headers['x-frame-options'].value, 'DENY');
+  assert.equal(headers['x-content-type-options'].value, 'nosniff');
+  assert.deepEqual(headers['content-security-policy'], {operation:'add', value:"frame-ancestors 'none'"});
+  assert(rule.expression.includes('"/.well-known/"'));
+  assert(rule.expression.includes('"/cdn-cgi/"'));
+});
+
+test('compact artwork and responsive preloads match local files', () => {
+  assert.equal(home.match(/<link rel="preload" as="image"/g)?.length, 2);
+  for (const [, choices, sizes] of home.matchAll(/imagesrcset="([^"]+)" imagesizes="([^"]+)"/gi)) {
+    assert(home.toLowerCase().includes(('srcset="' + choices + '" sizes="' + sizes + '"').toLowerCase()));
+    for (const choice of choices.split(', ')) fileExists(choice.split(' ')[0]);
+  }
+  const previews = services.filter(service => service.preview);
+  assert.equal(previews.length, 3);
+  for (const { image, preview } of [...previews, {image:'gamma-logo.webp',preview:'gamma-logo-144.webp'}, {image:'drone.webp',preview:'drone-400.webp'}]) {
+    assert((home + read('assets/style.css')).includes('/images/' + preview));
+    const bytes = name => statSync('dist/images/' + name).size;
+    assert(bytes(preview) > 0 && bytes(preview) < bytes(image) / 2, preview);
+  }
 });
 

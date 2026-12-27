@@ -63,7 +63,7 @@ function render(s, all, business, css, quickQuoteUrl) {
 </head><body>
 <a class="skip" href="#icerik">İçeriğe geç</a>
 <header><div class="wrap">
-  <a class="brand" href="/" aria-label="Gamma Productions ana sayfa"><img src="/images/gamma-logo.webp" width="50" height="40" alt=""><span>GAMMA<small>PRODUCTIONS</small></span></a>
+  <a class="brand" href="/" aria-label="Gamma Productions ana sayfa"><img src="/images/gamma-logo-144.webp" width="50" height="40" alt=""><span>GAMMA<small>PRODUCTIONS</small></span></a>
   <nav aria-label="Ana menü"><a href="/#portfolio">Çalışmalar</a><a href="/#services">Hizmetler</a><a href="/#about">Stüdyo</a><a class="contact" href="#teklif">Teklif alın ${arrow}</a></nav>
 </div></header>
 <main id="icerik" class="wrap">
