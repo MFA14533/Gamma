@@ -129,7 +129,7 @@ html[data-motion=off]{scroll-behavior:auto}html[data-motion=off] *,html[data-mot
 @media(prefers-reduced-motion:reduce){.process-card,.process-card>img,.process-dialog[open],.process-dots span{transition:none;animation:none}.process-rail{scroll-behavior:auto}}
 
 /* Fifth chapter: a complete edit-suite scene, with readable service/tool pairings. */
-@media(min-width:761px){.equipment:not(.linear){height:calc(100svh + var(--scene-steps,5) * 82svh)}.scene-footer{gap:24px}.scene-nav{gap:clamp(12px,2vw,30px)}.scene-nav button{min-width:0}.scene-nav button:last-child{white-space:nowrap}.scene-nav button span{margin-right:9px}}
+@media(min-width:761px){.equipment:not(.linear){height:calc(100svh + var(--scene-steps,7.45) * 82svh)}.scene-footer{gap:24px}.scene-nav{gap:clamp(12px,2vw,30px)}.scene-nav button{min-width:0}.scene-nav button:last-child{white-space:nowrap}.scene-nav button span{margin-right:9px}}
 .scene-aerial .equipment-copy h2{font-size:clamp(54px,6vw,94px)}
 .scene-aerial .scene-description{max-width:345px;line-height:1.65;margin:20px 0}
 .scene-aerial .equipment-object{width:112%;max-width:720px;transform:none}
@@ -400,7 +400,8 @@ nav .motion-control,.services-shortcut {display:none}
 .scene-actions .feature-trigger {border-color:#ff897b5e;background-color:#bd433322}
 .scene-actions .feature-trigger:is(:hover,:focus-visible) svg {transform:rotate(90deg)}
 .scene-actions .feature-trigger:hover {background-color:#c0433433;border-color:#ff897bab}
-html:has(.equipment-sheet[open]) {overflow:hidden}
+/* Keep the viewport width and the pinned shot stable while the sheet is open. */
+html:has(.equipment-sheet[open]) {overflow:hidden;scrollbar-gutter:stable}
 .equipment-sheet {
   --sheet-inset:clamp(18px,4vw,34px);
   width:min(558px,calc(100% - 24px));max-width:none;max-height:calc(100svh - 32px);
@@ -537,7 +538,7 @@ html:has(.equipment-sheet[open]) {overflow:hidden}
     --viewport:100vh;
     --viewport:100svh;
     scroll-margin-top:0;
-    height:calc(var(--viewport) + var(--scene-steps,5) * max(330px,73svh));
+    height:calc(var(--viewport) + var(--scene-steps,7.45) * max(330px,73svh));
   }
   #production:not(.linear) .equipment-stage {
     position:sticky;top:var(--header-height);
@@ -558,7 +559,7 @@ html:has(.equipment-sheet[open]) {overflow:hidden}
   #production:not(.linear) .scene-footer {
     position:absolute;inset:var(--rail) var(--side) auto;display:block
   }
-  #production:not(.linear) .scene-nav {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+  #production:not(.linear) .scene-nav {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
   #production:not(.linear) .scene-nav button {
     min-height:40px;min-width:0;font-size:0;letter-spacing:0;line-height:0;padding:0;
     text-align:center;border:0;touch-action:manipulation
@@ -688,6 +689,67 @@ html:has(.equipment-sheet[open]) {overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce) {
   .scene-preview,.scene-preview svg {transition:none}
+}
+/* Match the lens to the camera cut. The film keeps its pixel scale as the mask opens.
+   At 18.75% on both sides, 62.5% of a 2.40:1 image is a 3:2 frame. */
+.lens-view {
+  --reveal:0;--crop:18.75%;--glint:0;
+  position:absolute;inset:0;display:grid;place-items:center;container-type:size;
+  filter:blur(var(--focus-blur,0px))
+}
+.lens-optic {
+  position:absolute;height:98%;width:95%;object-fit:contain;max-width:880px;
+  opacity:calc(1 - var(--reveal));
+  transform:perspective(1000px) translate3d(calc(var(--distance,0) * -5vw),0,0)
+    rotateY(calc(var(--drift,0) * 14deg - var(--reveal) * 9deg))
+    rotate(calc(var(--drift,0) * -8deg + var(--reveal) * 4deg)) scale(calc(1 + var(--reveal) * .14))
+}
+.lens-frame {
+  position:relative;width:100%;max-width:1100px;margin:0;
+  opacity:var(--reveal);transform:translate3d(0,calc(var(--distance,0) * -3svh),0)
+}
+@supports (width:1cqh) {
+  .lens-frame {width:min(100%,calc(230cqh - 60px))}
+}
+.lens-crop {position:relative;aspect-ratio:12/5;clip-path:inset(0 var(--crop));background:#0b0c0e}
+.lens-crop img {display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.lens-crop::after {
+  content:'';position:absolute;inset:0 var(--crop);box-shadow:inset 0 0 0 1px #ffffff36;
+  background:linear-gradient(90deg,#03030544,transparent 14% 86%,#03030544)
+}
+.lens-frame figcaption {
+  display:flex;justify-content:space-between;align-items:center;margin:11px 0 0;
+  font:500 clamp(10px,1vw,12px)/1.25 'IBM Plex Mono',monospace;color:#b7bbc8;letter-spacing:.025em
+}
+.lens-frame figcaption span {color:#eee}
+.lens-flare {
+  position:absolute;top:54%;left:-11%;width:116%;height:2px;opacity:var(--glint);
+  background:linear-gradient(90deg,transparent,#458fff52 20%,#9ae3ff 37%,#effbff 40%,#589bff99 49%,transparent);
+  transform:scaleX(calc(.6 + var(--glint) * .4));transform-origin:40% center
+}
+.lens-flare::before {
+  content:'';position:absolute;inset:-20px 0;background:radial-gradient(ellipse at 40% center,#438eff66,transparent 60%)
+}
+.equipment.linear .lens-wide .lens-view {--reveal:1;--crop:0%}
+@media(min-width:761px) and (min-height:651px) {
+  .scene-lens .lens-view {bottom:clamp(36px,6svh,78px)}
+  .scene-lens .equipment-copy h2 {font-size:clamp(50px,min(6.2vw,11svh),106px)}
+  .equipment .scene-nav button,.equipment .scene-skip {white-space:nowrap}
+  .equipment .scene-nav {gap:clamp(10px,1.35vw,26px)}
+}
+@media(min-width:761px) and (max-width:1250px) and (min-height:651px) {
+  .equipment .scene-nav button span {display:none}
+  .equipment .scene-nav button {font-size:clamp(11px,1.15vw,13px);letter-spacing:.02em}
+}
+@media(min-width:761px) and (max-width:900px) and (min-height:651px) {
+  .equipment .scene-skip {display:none}
+  .equipment .scene-nav {width:100%;justify-content:space-between;gap:5px}
+}
+@media(max-width:760px) and (min-height:516px) {
+  #production:not(.linear) .scene-lens .equipment-copy em {white-space:nowrap}
+}
+@media(max-height:369px) {
+  .lens-frame figcaption {margin-top:5px;font-size:9px}
 }
 /* The portfolio loads each film only when the visitor opens its poster. */
 .showcase {

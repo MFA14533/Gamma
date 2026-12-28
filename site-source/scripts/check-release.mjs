@@ -132,29 +132,40 @@ test('no external media or unexpected contact destinations are included', () => 
   }
 });
 
+const scenes = [...home.matchAll(/<article class="equipment-panel scene-([\w-]+)"[^>]*>([\s\S]*?)<\/article>/g)];
+
+test('the anamorphic lens follows Blackmagic and shows a local documentary frame', () => {
+  assert.deepEqual(scenes.map(scene => scene[1]), ['0', 'lens', '1', '2', '3', 'aerial', 'post']);
+  assert(scenes[0][2].includes('Blackmagic Cinema Camera 6K'));
+  const lens = scenes[1][2];
+  assert.match(lens, /class="[^"]*\blens-frame\b[^"]*"/);
+  assert(lens.includes('/media/musikinin-zirvesinde.webp'));
+  fileExists('/media/musikinin-zirvesinde.webp');
+});
+
 test('the aerial scene sits between the gimbal and post, with a lightweight local image', () => {
-  const scenes = [...home.matchAll(/<article class="equipment-panel scene-([\w-]+)"[^>]*>([\s\S]*?)<\/article>/g)];
-  assert.deepEqual(scenes.map(scene => scene[1]), ['0', '1', '2', '3', 'aerial', 'post']);
-  assert(scenes[3][2].includes('DJI RS 4 Pro'));
-  assert(scenes[4][2].includes('DJI Mini 5 Pro'));
-  assert.match(scenes[4][2], /src="\/images\/dji-mini-5-pro.webp"[^>]+loading="lazy" decoding="async"/);
+  assert(scenes[4][2].includes('DJI RS 4 Pro'));
+  assert(scenes[5][2].includes('DJI Mini 5 Pro'));
+  assert.match(scenes[5][2], /src="\/images\/dji-mini-5-pro.webp"[^>]+loading="lazy" decoding="async"/);
   const picture = readFileSync('dist/images/dji-mini-5-pro.webp');
   assert.equal(picture.toString('ascii', 8, 12), 'WEBP');
   assert(picture.length < 100 * 1024);
-  assert(scenes[5][2].includes('DaVinci Resolve Studio'));
+  assert(scenes[6][2].includes('DaVinci Resolve Studio'));
   assert(pages.get(base + 'elazig-drone-cekimi/').includes('DJI Mini 5 Pro'));
 });
 
-test('light and microphone use the current models, local images and matching features', () => {
-  for (const [index, file, model, spec, limit] of [
-    [1, 'godox-lp600r-k2.webp', 'Godox LP600R K2', '1.800–10.000 K', 215000],
-    [2, 'rode-ntg4-plus.webp', 'RØDE NTG4+', '75 Hz', 25000]
+test('lens, light and microphone use the current models, local images and matching features', () => {
+  for (const [index, file, model, specs, limit] of [
+    [1, 'sirui-venus-35mm.webp', 'SIRUI Venus 35 mm', ['T2.9', '1.6×'], 300000],
+    [2, 'godox-lp600r-k2.webp', 'Godox LP600R K2', ['1.800–10.000 K'], 215000],
+    [3, 'rode-ntg4-plus.webp', 'RØDE NTG4+', ['75 Hz'], 25000]
   ]) {
-    const scene = home.split('class="equipment-panel scene-' + index + '"')[1].split('</article>')[0];
+    const scene = scenes[index][2];
     const sheet = home.split('id="equipment-features-' + index + '"')[1].split('</dialog>')[0];
-    assert(scene.includes('src="/images/' + file + '"') && scene.includes(model));
-    assert(scene.includes('loading="lazy"') && scene.includes('decoding="async"'));
-    assert(sheet.includes(model) && sheet.includes(spec));
+    const tag = scene.match(/<img\b[^>]*>/g)?.find(img => img.includes('src="/images/' + file + '"'));
+    assert(tag && tag.includes('loading="lazy"') && tag.includes('decoding="async"'), file);
+    assert(scene.includes(model) && sheet.includes(model), model);
+    for (const spec of specs) assert(sheet.includes(spec), spec);
     const image = readFileSync('dist/images/' + file);
     assert.equal(image.toString('ascii', 8, 12), 'WEBP');
     assert(image.length > 0 && image.length < limit);
@@ -162,24 +173,26 @@ test('light and microphone use the current models, local images and matching fea
   assert.doesNotMatch(home, /\/images\/(?:light|sound|hero-mic)\.webp/);
 });
 
-test('one equipment stage, six numbered controls, one visible shot and a shared action bar', () => {
+test('one equipment stage, seven numbered controls, one visible shot and a shared action bar', () => {
   const stage = home.match(/<section [^>]*id="production"[^>]*>([\s\S]*?)<\/section>/)?.[1];
   assert(stage);
   assert.equal(stage.match(/class="equipment-stage"/g)?.length, 1);
   assert.equal(stage.match(/class="scene-actions"/g)?.length, 1);
   const shots = [...stage.matchAll(/<article class="equipment-panel [^"]+" id="(shot-\d+)" aria-hidden="(true|false)">/g)];
-  assert.equal(shots.length, 6);
+  assert.equal(shots.length, 7);
+  assert.equal(stage.match(/aria-controls="shot-\d+"/g)?.length, shots.length);
   assert.equal(shots.filter(shot => shot[2] === 'false').length, 1);
   for (const [index, [,id]] of shots.entries()) {
+    assert.equal(id, 'shot-' + index);
     assert(stage.includes('aria-controls="' + id + '" aria-label="0' + (index + 1) + ' '));
   }
   assert(stage.includes('class="compact-tools"'));
   assert(home.includes('Elazığ ve çevre illerde randevuyla çalışıyoruz.'));
 });
 
-test('all six equipment sheets are labelled, dismissible and have three descriptions', () => {
+test('all seven equipment sheets are labelled, dismissible and have three descriptions', () => {
   const panels = [...home.matchAll(/<dialog id="equipment-features-(\d+)" class="equipment-sheet"([^>]*)>([\s\S]*?)<\/dialog>/g)];
-  assert.equal(panels.length, 6);
+  assert.equal(panels.length, 7);
   for (const [i, [,index, attrs, panel]] of panels.entries()) {
     assert.equal(String(i), index);
     const title = 'equipment-features-' + index + '-title';

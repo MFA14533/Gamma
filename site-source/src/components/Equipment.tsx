@@ -2,28 +2,35 @@ import CameraImage from './CameraImage.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Plus, X } from 'lucide-react';
 const scenes=[
- {label:'GÖRÜNTÜ',title:<>Her detay.<br/><em>Bir duygu.</em></>,image:'camera-cutout.webp',name:'Blackmagic Cinema Camera 6K',copy:'Işığı, dokuyu ve hareketi aynı kadrajda buluşturuyoruz. Hikâyenin karakteri daha ilk planda ortaya çıkıyor.',spec:'SİNEMATOGRAFİ / BLACKMAGIC 6K',alt:'Blackmagic Cinema Camera 6K sinema kamerası',
+ {setStep:0,label:'GÖRÜNTÜ',title:<>Her detay.<br/><em>Bir duygu.</em></>,image:'camera-cutout.webp',name:'Blackmagic Cinema Camera 6K',copy:'Işığı, dokuyu ve hareketi aynı kadrajda buluşturuyoruz. Hikâyenin karakteri daha ilk planda ortaya çıkıyor.',spec:'SİNEMATOGRAFİ / BLACKMAGIC 6K',alt:'Blackmagic Cinema Camera 6K sinema kamerası',
   features:[
    ['6K Full Frame','36 × 24 mm sensörle portrelerde yüzü öne çıkarıp arka planı yumuşatıyoruz.'],
    ['13 durak dinamik aralık','Aynı karede hem aydınlık bir pencerenin hem gölgede kalan yüzün ayrıntılarını koruyabiliyoruz.'],
    ['Blackmagic RAW','Çekimden sonra beyaz dengesine ve renklere ince ayar yapabiliyoruz.']
   ]
  },
- {label:'IŞIK',title:<>Işığa<br/><em>yön ver.</em></>,image:'godox-lp600r-k2.webp',size:[1536,1024],name:'Godox LP600R K2',copy:'Bir panelle yüzdeki gölgeleri yumuşatıyor, diğeriyle arka plana renk ve derinlik katıyoruz.',spec:'2 × RGB LED PANEL / PETEKLİ SOFTBOX',alt:'Godox LP600R K2 RGB ikili LED ışık kiti ve iki petekli softbox, temsili görünüm',
+ {kind:'lens',label:'ANAMORFİK',title:<>Yakın kal.<br/><em>Geniş gör.</em></>,image:'sirui-venus-35mm.webp',size:[1024,1024],name:'SIRUI Venus 35 mm',copy:'Kamerayı geri çekmeden müzisyenin ifadesini ve odanın hikâyesini aynı kareye alıyoruz.',spec:'T2.9 / 1.6× ANAMORFİK / FULL FRAME',alt:'SIRUI Venus 35 mm T2.9 1.6× tam kare anamorfik sinema lensi, temsili görünüm',
+  features:[
+   ['35 mm · T2.9','Yüzün ifadesini yakından görürken yatayda yaklaşık 22 mm’lik standart bir lens kadar alanı kadraja alıyoruz.'],
+   ['1.6× anamorfik optik','Lens görüntüyü yatayda sıkıştırıyor. 3:2 kaydı kurguda gerçek oranlarına açtığımızda 2,40:1 geniş bir kadraj elde ediyoruz.'],
+   ['Oval ışıklar, mavi yansımalar','Netliğin dışında kalan ışıklar ovalleşiyor. Lense doğrudan gelen parlak bir ışık, sahne boyunca ince mavi bir iz bırakabiliyor.']
+  ]
+ },
+ {setStep:1,label:'IŞIK',title:<>Işığa<br/><em>yön ver.</em></>,image:'godox-lp600r-k2.webp',size:[1536,1024],name:'Godox LP600R K2',copy:'Bir panelle yüzdeki gölgeleri yumuşatıyor, diğeriyle arka plana renk ve derinlik katıyoruz.',spec:'2 × RGB LED PANEL / PETEKLİ SOFTBOX',alt:'Godox LP600R K2 RGB ikili LED ışık kiti ve iki petekli softbox, temsili görünüm',
   features:[
    ['İki RGB LED panel','Her biri 60 W gücündeki panellerin rengini ve parlaklığını ayrı ayrı ayarlıyoruz. Böylece fondaki renk değişirken yüzün ışığını koruyabiliyoruz.'],
    ['İki petekli softbox','Softbox’lar yüzdeki gölgeleri yumuşatıyor. Önlerindeki petekler ışığın arka plana taşmasını sınırlıyor.'],
    ['1.800–10.000 K','Renk sıcaklığını, gün batımının sıcak tonlarından soğuk pencere ışığına kadar sahnedeki doğal ışıkla eşleştiriyoruz.']
   ]
  },
- {label:'SES',title:<>Her sözü<br/><em>duy.</em></>,image:'rode-ntg4-plus.webp',size:[1080,1080],name:'RØDE NTG4+',copy:'Mikrofonu kadrajın hemen dışında tutuyor, kalabalıkta bile konuşmacının sesini öne çıkarıyoruz.',spec:'YÖNLÜ MİKROFON / DİYALOG KAYDI',alt:'RØDE NTG4+ yönlü shotgun mikrofon ve gövde üzerindeki filtre düğmeleri',
+ {setStep:2,label:'SES',title:<>Her sözü<br/><em>duy.</em></>,image:'rode-ntg4-plus.webp',size:[1080,1080],name:'RØDE NTG4+',copy:'Mikrofonu kadrajın hemen dışında tutuyor, kalabalıkta bile konuşmacının sesini öne çıkarıyoruz.',spec:'YÖNLÜ MİKROFON / DİYALOG KAYDI',alt:'RØDE NTG4+ yönlü shotgun mikrofon ve gövde üzerindeki filtre düğmeleri',
   features:[
    ['Süperkardioid mikrofon','Dar kayıt açısı, röportajlarda yanlardan gelen sesleri azaltıp konuşmacının sesini öne çıkarıyor.'],
    ['75 Hz filtre ve −10 dB ped','Düşük frekanslı uğultuları filtreliyoruz. Yüksek sesli sahnelerde sinyal seviyesini düşürerek kaydın bozulma riskini azaltıyoruz.'],
    ['150 saati aşan pil ömrü','Dahili şarjlı pil, uzun belgesel çekimlerinde harici güç kaynağına ihtiyaç duymadan ses almamızı sağlıyor.']
   ]
  },
- {label:'STABİLİTE',title:<>Akışta<br/><em>kal.</em></>,image:'rs4-pro.webp',name:'DJI RS 4 Pro',copy:'DJI RS 4 Pro ile yürüyüşte ve takip çekimlerinde kadrajı dengede tutuyoruz.',spec:'GIMBAL / DJI RS 4 PRO',alt:'Kamera takılı DJI RS 4 Pro üç eksenli gimbal stabilizatör',
+ {setStep:3,label:'STABİLİTE',title:<>Akışta<br/><em>kal.</em></>,image:'rs4-pro.webp',name:'DJI RS 4 Pro',copy:'DJI RS 4 Pro ile yürüyüşte ve takip çekimlerinde kadrajı dengede tutuyoruz.',spec:'GIMBAL / DJI RS 4 PRO',alt:'Kamera takılı DJI RS 4 Pro üç eksenli gimbal stabilizatör',
   features:[
    ['Üç eksenli dengeleme','Yürürken oluşan sarsıntıyı azaltıp hareket eden kişiyi akıcı biçimde takip ediyoruz.'],
    ['4,5 kg taşıma kapasitesi','Kamera, objektif ve aksesuarları bu sınır içinde çekime göre seçiyoruz.'],
@@ -45,6 +52,33 @@ const scenes=[
   ]
  },
 ];
+// Reserve a stretch of native scroll for the lens without changing the timing of the other cuts.
+const lensIndex=scenes.findIndex(s=>s.kind==='lens');
+const lensHold=1.45;
+const steps=scenes.length-1+lensHold;
+const clampUnit=(x:number)=>Math.max(0,Math.min(1,x));
+function ease(x:number){
+ const t=clampUnit(x);
+ return t*t*(3-2*t);
+}
+
+function LensView(){
+ const lens=scenes[lensIndex];
+ return <div className="lens-view">
+   <img className="lens-optic" src={'/images/'+lens.image} alt={lens.alt} width={lens.size?.[0]} height={lens.size?.[1]} loading="lazy" decoding="async"/>
+   <figure className="lens-frame" id="lens-frame">
+     <div className="lens-crop">
+       <img src="/media/musikinin-zirvesinde.webp"
+         srcSet="/media/musikinin-zirvesinde-640.webp 640w, /media/musikinin-zirvesinde.webp 1152w"
+         sizes="(max-width:760px) 88vw, 52vw" width="1152" height="648" loading="lazy" decoding="async"
+         alt="Musikinin Zirvesinde belgeselinden bir karede ud çalan müzisyen ve yanındaki nota sehpası"/>
+     </div>
+     <figcaption>Kadraj simülasyonu <span>3:2 → 2,40:1</span></figcaption>
+   </figure>
+   <span className="lens-flare" aria-hidden="true"/>
+ </div>;
+}
+
 const postTools=[
  {title:'Kurgu & renk',detail:'Akıcı anlatı, tutarlı renk, sinematik görünüm.',tools:'Adobe Premiere Pro · DaVinci Resolve Studio'},
  {title:'Görsel efekt & 3D',detail:'Hareketli grafikler, kompozit ve üç boyutlu sahneler.',tools:'Adobe After Effects · Blender'},
@@ -53,7 +87,7 @@ const postTools=[
 ];
 function PostWorkspace(){return <div className="post-workspace"><figure className="post-figure"><img className="post-image" src="/images/postproduction-suite.webp" alt="Kurgu, renk ve ses çalışmalarını temsil eden sinematik post prodüksiyon çalışma ortamı" width="1200" height="800" loading="lazy" decoding="async"/><figcaption>POST PRODÜKSİYON / TEMSİLİ ÇALIŞMA ORTAMI</figcaption></figure><dl className="post-toolkit">{postTools.map(tool=><div key={tool.title}><dt>{tool.title}</dt><dd>{tool.detail}<span>{tool.tools}</span></dd></div>)}</dl></div>}
 function ScenePreview({index}:{index:number}){
- const {kind}=scenes[index];
+ const {kind,setStep}=scenes[index];
  if(kind==='aerial')return <a className="scene-preview" href="/elazig-drone-cekimi/">Drone çekimi<ArrowUpRight size={17} aria-hidden="true"/></a>;
  const inPost=kind==='post';
  const label=inPost?'Renk çalışması':'Sette gör';
@@ -61,13 +95,13 @@ function ScenePreview({index}:{index:number}){
    aria-label={label+' — '+scenes[index].name}
    onClick={event=>event.currentTarget.dispatchEvent(new CustomEvent('gamma-process-preview',{
      bubbles:true,
-     detail:inPost?{phase:2,step:1}:{phase:1,step:index}
+     detail:inPost?{phase:2,step:1}:{phase:1,step:setStep}
    }))}>
    {label}<ArrowUpRight size={17} aria-hidden="true"/>
  </button>;
 }
 
-function SceneActions({index}:{index:number}){
+function SceneActions({index,wide,toggleFrame}:{index:number;wide:boolean;toggleFrame:()=>void}){
  const id='equipment-features-'+index;
  return <div className="scene-actions">
    <button type="button" className="scene-preview feature-trigger"
@@ -81,7 +115,13 @@ function SceneActions({index}:{index:number}){
      }}>
      Özellikler<Plus size={17} aria-hidden="true"/>
    </button>
-   <ScenePreview index={index}/>
+   {index===lensIndex?
+     <button type="button" className="scene-preview lens-toggle" aria-controls="lens-frame" onClick={toggleFrame}>
+       {wide?'Lense dön':'Kadrajı aç'}
+       <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+         <path d={wide?'M2 5l5 5-5 5m16-10-5 5 5 5':'M6 5l-5 5 5 5M14 5l5 5-5 5M1 10h18'}/>
+       </svg>
+     </button>:<ScenePreview index={index}/>}
  </div>;
 }
 
@@ -122,6 +162,7 @@ function track(node:HTMLElement,sticky:HTMLElement){
 export default function Equipment(){
  const root=useRef<HTMLElement>(null);
  const [active,setActive]=useState(0);
+ const [wide,setWide]=useState(false);
  const [mode,setMode]=useState<'motion'|'instant'|'linear'|null>(null);
  const linear=mode==='linear';
 
@@ -149,7 +190,8 @@ export default function Equipment(){
    const layers=node.querySelectorAll<HTMLElement>('.scene-haze,.depth-foreground');
    const compact=matchMedia('(max-width:760px), (max-height:650px)');
    const animate=mode==='motion';
-   const steps=panels.length-1;
+   const lens=panels[lensIndex].querySelector<HTMLElement>('.lens-view')!;
+   let wasWide:boolean|undefined,previousTime=-1;
    node.style.setProperty('--scene-steps',String(steps));
    let frame=0,last=-1,previous=-1,visible=false,start=0,travel=1;
    const update=()=>{
@@ -158,10 +200,21 @@ export default function Equipment(){
      const progress=Math.max(0,Math.min(1,(scrollY-start)/travel));
      if(previous===progress)return;
      previous=progress;
-     const raw=progress*steps,base=Math.floor(raw);
-     // Keep a reading interval either side of each change. No touch or wheel interception.
-     const t=Math.max(0,Math.min(1,(raw-base-.19)/.62));
-     const stage=animate?base+t*t*(3-2*t):Math.round(raw);
+     const position=progress*steps;
+     const time=clampUnit((position-lensIndex)/lensHold);
+     const raw=position<lensIndex?position:time<1?lensIndex:position-lensHold;
+     const base=Math.floor(raw);
+     const stage=animate?base+ease((raw-base-.19)/.62):Math.round(raw);
+     if(Math.abs(stage-lensIndex)<1&&time!==previousTime){
+       previousTime=time;
+       const open=time>=.57;
+       if(wasWide!==open){wasWide=open;setWide(open)}
+       const reveal=animate?ease((time-.12)/.26):Number(open);
+       const frameWidth=animate?ease((time-.38)/.5):Number(open);
+       lens.style.setProperty('--reveal',reveal.toFixed(4));
+       lens.style.setProperty('--crop',((1-frameWidth)*18.75).toFixed(3)+'%');
+       lens.style.setProperty('--glint',animate?(ease((time+.02)/.2)*(1-ease((time-.18)/.17))).toFixed(3):'0');
+     }
      const next=Math.round(stage);
      if(next!==last){last=next;setActive(next)}
      if(!compact.matches&&animate){
@@ -223,11 +276,12 @@ export default function Equipment(){
      document.removeEventListener('visibilitychange',measure);
    };
  },[mode]);
- const jump=(i:number)=>{
+ const jump=(i:number,expand=false)=>{
    const el=root.current;
    if(!el)return;
    const {start,travel}=track(el,el.querySelector<HTMLElement>('.equipment-stage')!);
-   window.scrollTo({top:start+travel*i/(scenes.length-1),behavior:mode==='motion'?'smooth':'instant'});
+   const position=i+(i>lensIndex?lensHold:expand?lensHold*.96:0);
+   window.scrollTo({top:start+travel*position/steps,behavior:mode==='motion'?'smooth':'instant'});
  };
  return <section ref={root} id="production" className={'equipment'+(linear?' linear':'')} aria-label="Kadrajın arkasında">
    <div className="equipment-stage">
@@ -235,11 +289,11 @@ export default function Equipment(){
      <div className="scene-heading">
        <p className="eyebrow">04 / KADRAJIN ARKASINDA</p>
        <a className="services-shortcut" href="#about">Stüdyo ↓</a>
-       {!linear&&<SceneActions index={active}/>}
+       {!linear&&<SceneActions index={active} wide={wide} toggleFrame={()=>jump(lensIndex,!wide)}/>}
        <span className="scene-counter">0{active+1} <i>/ 0{scenes.length}</i></span>
      </div>
      <div className="equipment-panels">{scenes.map((s,i)=>
-       <article key={s.label} className={'equipment-panel scene-'+(s.kind??i)} id={'shot-'+i}
+       <article key={s.label} className={'equipment-panel scene-'+(s.kind??s.setStep)} id={'shot-'+i}
          aria-hidden={!linear&&active!==i}>
          <div className="equipment-copy">
            <p className="scene-label">0{i+1} — {s.label}{s.kind!=='post'&&<span className="compact-model">{s.name}</span>}</p>
@@ -247,12 +301,12 @@ export default function Equipment(){
            <p className="scene-description">{s.copy}</p>
            <span className="scene-spec">{s.spec}</span>
            {s.kind==='post'&&<p className="post-method">Son kurguyu yayınlayacağınız her mecra için ayrı ayrı hazırlıyoruz.</p>}
-           {linear&&<SceneActions index={i}/>}
+           {linear&&<SceneActions index={i} wide={wide} toggleFrame={()=>setWide(!wide)}/>}
          </div>
          {s.kind==='post'?<PostWorkspace/>:
-           <div className="equipment-visual">
+           <div className={'equipment-visual'+(linear&&wide&&i===lensIndex?' lens-wide':'')}>
              <div className="object-orbit" aria-hidden="true"/>
-             {s.image==='camera-cutout.webp' ? <CameraImage alt={s.alt}/> :
+             {s.kind==='lens'?<LensView/>:s.image==='camera-cutout.webp' ? <CameraImage alt={s.alt}/> :
                <img className="equipment-object" src={'/images/'+s.image} alt={s.alt} width={s.size?.[0]??(s.kind==='aerial'?576:1200)} height={s.size?.[1]??(s.kind==='aerial'?576:1000)} loading="lazy" decoding="async"/>}
              <span className="equipment-name">{s.name}</span>
            </div>
