@@ -162,6 +162,21 @@ test('light and microphone use the current models, local images and matching fea
   assert.doesNotMatch(home, /\/images\/(?:light|sound|hero-mic)\.webp/);
 });
 
+test('one equipment stage, six numbered controls, one visible shot and a shared action bar', () => {
+  const stage = home.match(/<section [^>]*id="production"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  assert(stage);
+  assert.equal(stage.match(/class="equipment-stage"/g)?.length, 1);
+  assert.equal(stage.match(/class="scene-actions"/g)?.length, 1);
+  const shots = [...stage.matchAll(/<article class="equipment-panel [^"]+" id="(shot-\d+)" aria-hidden="(true|false)">/g)];
+  assert.equal(shots.length, 6);
+  assert.equal(shots.filter(shot => shot[2] === 'false').length, 1);
+  for (const [index, [,id]] of shots.entries()) {
+    assert(stage.includes('aria-controls="' + id + '" aria-label="0' + (index + 1) + ' '));
+  }
+  assert(stage.includes('class="compact-tools"'));
+  assert(home.includes('Elazığ ve çevre illerde randevuyla çalışıyoruz.'));
+});
+
 test('all six equipment sheets are labelled, dismissible and have three descriptions', () => {
   const panels = [...home.matchAll(/<dialog id="equipment-features-(\d+)" class="equipment-sheet"([^>]*)>([\s\S]*?)<\/dialog>/g)];
   assert.equal(panels.length, 6);
