@@ -140,27 +140,35 @@ test('the anamorphic lens follows Blackmagic and shows a local documentary frame
   assert(scenes[0][2].includes('Blackmagic Cinema Camera 6K'));
   const lens = scenes[1][2];
   assert.match(lens, /class="[^"]*\blens-frame\b[^"]*"/);
-  assert(lens.includes('/media/musikinin-zirvesinde.webp'));
-  fileExists('/media/musikinin-zirvesinde.webp');
+  assert(lens.includes('/media/sirui-kadraj.webp'));
+  fileExists('/media/sirui-kadraj.webp');
+  assert(!home.includes('/media/sirui-kadraj.mp4'));
+  const clip=readFileSync('dist/media/sirui-kadraj.mp4');
+  assert(clip.length>0 && clip.length<=350000);
+  assert(clip.includes('avc1') && !clip.includes('soun'));
+  assert(clip.indexOf('moov')>0 && clip.indexOf('moov')<clip.indexOf('mdat'));
+  assert(read('assets/app.js').includes('sirui-kadraj.mp4'));
 });
 
-test('the scroll mask opens to 2.40:1 then covers phone, tablet and desktop viewports without gaps', () => {
+test('the lens opens to a contained 2.40:1 film on phones, tablets and desktops', () => {
   for (const [width,height] of [[320,568],[390,844],[568,320],[768,1024],[1280,720],[2560,1000]]) {
     const bounds = {width,height,startX:width*.64,startY:height*.44,size:Math.min(width*.8,height)};
     const small = lensGeometry(bounds,.22);
     const wide = lensGeometry(bounds,.56);
     assert(Math.abs(small.w/small.h - 1.5) < .001);
     assert(Math.abs(wide.w/wide.h - 2.4) < .001);
-    assert(Math.abs(wide.w - Math.min(width,2.4*height)) < .001);
+    assert(wide.w <= width*.92 && wide.h <= height*.52);
+    assert(wide.left>0 && wide.top>0);
     let area = 0;
     for (let i=0;i<=100;i++) {
       const {left,top,w,h,imageX,imageW} = lensGeometry(bounds,i/100);
       assert(imageX <= left+.01 && imageX+imageW >= left+w-.01);
-      assert(imageW*9/16 >= h-.01 && w*h >= area-.01);
+      assert(Math.abs(imageW/2.4-h)<.01 && w*h >= area-.01);
       area = w*h;
-      if (i >= 90) {
-        assert(Math.abs(left)+Math.abs(top)+Math.abs(w-width)+Math.abs(h-height) < .01);
-        assert(imageX+imageW*.34 > 0 && imageX+imageW*.47 < width);
+      if (i >= 55) {
+        assert(Math.abs(w-imageW)<.01 && Math.abs(imageX-left)<.01);
+        assert(Math.abs(2*left+w-width)+Math.abs(2*top+h-height)<.01);
+        assert(Math.abs(w-wide.w)+Math.abs(h-wide.h)<.01);
       }
     }
   }

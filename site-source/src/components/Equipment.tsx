@@ -67,15 +67,89 @@ function LensView(){
 
 // Keep the film outside the optical perspective and blur layers. This allows
 // its edges to reach the viewport even on narrow, inset mobile layouts.
-function LensFrame(){
+type ClipPhase='idle'|'near'|'open';
+const clipSource='/media/sirui-kadraj.mp4';
+
+function LensFrame({phase,animate}:{phase:ClipPhase;animate:boolean}){
+ const ref=useRef<HTMLVideoElement>(null);
+ const [playing,setPlaying]=useState(false);
+ const [failed,setFailed]=useState(false);
+ const [shown,setShown]=useState(false);
+ const paused=useRef(false);
+ const open=phase==='open';
+
+ useEffect(()=>{
+   const video=ref.current;
+   if(!video){
+     paused.current=false;
+     setShown(false);
+     setFailed(false);
+     setPlaying(false);
+     return;
+   }
+   const connection=(navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection;
+   const auto=animate&&!connection?.saveData&&!['2g','slow-2g'].includes(connection?.effectiveType??'');
+   // Warm the small silent file only when the lens is approached. Keep the
+   // poster until the first decoded frame, including on autoplay-blocked iOS.
+   const sync=()=>{
+     if(document.hidden||document.querySelector('dialog[open]')){
+       video.pause();
+       return;
+     }
+     if(!auto||paused.current)return;
+     if(!video.hasAttribute('src')){
+       video.muted=true;
+       video.preload='auto';
+       video.src=clipSource;
+     }
+     if(open)void video.play().catch(()=>{ /* Native playback can require a tap. */ });
+   };
+   // Avoid downloading the preview for a fast jump to a later equipment tab.
+   const warmup=open?undefined:window.setTimeout(sync,150);
+   if(open)sync();
+   document.addEventListener('visibilitychange',sync);
+   document.addEventListener('toggle',sync,true);
+   window.addEventListener('pageshow',sync);
+   return()=>{
+     window.clearTimeout(warmup);
+     document.removeEventListener('visibilitychange',sync);
+     document.removeEventListener('toggle',sync,true);
+     window.removeEventListener('pageshow',sync);
+     video.pause();
+   };
+ },[phase,open,animate]);
+
+ const toggle=()=>{
+   const video=ref.current;
+   if(!video)return;
+   paused.current=!video.paused;
+   if(paused.current){video.pause();return}
+   video.muted=true;
+   if(!video.hasAttribute('src')||video.error){
+     setFailed(false);
+     video.src=clipSource;
+   }
+   void video.play().catch(()=>setPlaying(false));
+ };
  return <figure className="lens-frame" id="lens-frame">
    <div className="lens-crop">
-     <img src="/media/musikinin-zirvesinde.webp" width="1152" height="648" loading="lazy" decoding="async"
-       alt="Musikinin Zirvesinde belgeselinden bir karede ud çalan müzisyen ve yanındaki nota sehpası"/>
+     <img src="/media/sirui-kadraj.webp" width="1296" height="540" loading="lazy" decoding="async"
+       alt="Musikinin Zirvesinde belgeselinin ud kaydında Naci Sönmez"/>
+     {phase!=='idle'&&<video ref={ref} className={shown&&open?'is-playing':''} width="1296" height="540"
+       muted loop playsInline preload="none" disablePictureInPicture aria-hidden="true"
+       onPlaying={()=>{setPlaying(true);setShown(true)}}
+       onPause={()=>setPlaying(false)}
+       onError={()=>{setFailed(true);setShown(false);setPlaying(false)}}/>}
    </div>
    <figcaption>
+     <span className="lens-credit"><small>Belgesel</small>Musikinin Zirvesinde</span>
      <span className="lens-ratio">Kadraj simülasyonu <b>3:2 → 2,40:1</b></span>
-     <span className="lens-credit"><small>Belgesel · Kadraj simülasyonu</small>Musikinin Zirvesinde</span>
+     {open&&<button type="button" className="lens-play" onClick={toggle}
+       aria-label={playing?'Sahneyi duraklat':failed?'Sahneyi yeniden yükle':'Sahneyi oynat'}>
+       <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="currentColor">
+         <path d={playing?'M5 3h3.5v14H5zM11.5 3H15v14h-3.5z':'M5 3L17 10L5 17Z'}/>
+       </svg>
+     </button>}
    </figcaption>
  </figure>;
 }
@@ -95,14 +169,11 @@ function lensBounds(sticky:HTMLElement,optic:HTMLElement,film:HTMLElement){
 function paintFrame(film:HTMLElement,bounds:ReturnType<typeof lensBounds>,time:number){
  const {width,height}=bounds;
  if(!width||!height)return;
- const {left,top,w,h,imageW,imageX,expand}=lensGeometry(bounds,time);
+ const {top,w,imageW,imageX}=lensGeometry(bounds,time);
  const px=(n:number)=>n.toFixed(2)+'px';
- film.style.setProperty('--window', [top,width-left-w,height-top-h,left].map(px).join(' '));
+ film.style.setProperty('--mask',((1-w/imageW)*50).toFixed(3)+'%');
  film.style.setProperty('--film-transform','translate3d('+px(imageX)+','+px(top)+',0) scale('+(imageW/width).toFixed(6)+')');
- film.style.setProperty('--caption-y',px(top+h+11));
- film.style.setProperty('--ratio-alpha',(ease((time-.32)/.16)*(1-ease((time-.59)/.11))).toFixed(3));
- film.style.setProperty('--cover',expand.toFixed(4));
- film.style.setProperty('--credit',ease((time-.76)/.15).toFixed(4));
+ film.style.setProperty('--credit',ease((time-.43)/.13).toFixed(4));
 }
 
 const postTools=[
@@ -189,6 +260,7 @@ export default function Equipment(){
  const root=useRef<HTMLElement>(null);
  const [active,setActive]=useState(0);
  const [wide,setWide]=useState(false);
+ const [clip,setClip]=useState<ClipPhase>('idle');
  const [mode,setMode]=useState<'motion'|'instant'|'linear'|null>(null);
  const linear=mode==='linear';
 
@@ -221,7 +293,10 @@ export default function Equipment(){
    const film=lens.querySelector<HTMLElement>('.lens-frame')!;
    const footer=node.querySelector<HTMLElement>('.scene-footer')!;
    let bounds:ReturnType<typeof lensBounds>;
-   let wasWide:boolean|undefined,previousTime=-1;
+   let wasWide:boolean|undefined,previousTime=-1,clipPhase:ClipPhase|undefined;
+   const changeClip=(phase:ClipPhase)=>{
+     if(phase!==clipPhase){clipPhase=phase;setClip(phase)}
+   };
    node.style.setProperty('--scene-steps',String(steps));
    let frame=0,last=-1,previous=-1,visible=false,start=0,travel=1;
    const update=()=>{
@@ -239,9 +314,12 @@ export default function Equipment(){
      const open=time>=.48;
      const filmTime=animate?time:Number(open);
      const exit=animate?ease((raw-lensIndex-.1)/.43):Number(stage>lensIndex);
-     node.classList.toggle('cinema',onLens&&filmTime>=.45&&exit<.55);
+     // Tall viewports have room for the existing header and navigation.
+     const compactFilm=bounds.height<640||bounds.width>bounds.height*.76;
+     node.classList.toggle('cinema',compactFilm&&onLens&&filmTime>=.45&&exit<.55);
+     changeClip(!onLens||filmTime<.12||exit>=.1?'idle':filmTime>=.55?'open':'near');
      // The mobile chapter rail changes edges only while it is transparent.
-     if(compact.matches&&onLens&&animate){
+     if(compactFilm&&compact.matches&&onLens&&animate){
        const rail=Math.min(ease(Math.abs(filmTime-.45)/.09),ease(Math.abs(exit-.55)/.38));
        footer.style.setProperty('--rail-alpha',rail.toFixed(3));
      }else if(footer.style.getPropertyValue('--rail-alpha')){
@@ -249,13 +327,14 @@ export default function Equipment(){
      }
      if(onLens){
        if(wasWide!==open){wasWide=open;setWide(open)}
-       if(filmTime!==previousTime){
-         previousTime=filmTime;
+       const frameTime=Math.min(.56,filmTime);
+       if(frameTime!==previousTime){
+         previousTime=frameTime;
          const reveal=ease((filmTime-.08)/.18);
          lens.style.setProperty('--reveal',reveal.toFixed(4));
          lens.style.setProperty('--room',(1-ease((filmTime-.24)/.14)).toFixed(4));
          optic.style.setProperty('--glint',animate?(ease((time+.02)/.15)*(1-ease((time-.13)/.1))).toFixed(3):'0');
-         if(reveal>0)paintFrame(film,bounds,filmTime);
+         if(reveal>0)paintFrame(film,bounds,frameTime);
        }
        film.style.setProperty('--film-alpha',(1-exit).toFixed(4));
      }
@@ -291,6 +370,9 @@ export default function Equipment(){
      if(!visible)return;
      ({start,travel}=track(node,sticky));
      bounds=lensBounds(sticky,optic,film);
+     const full=lensGeometry(bounds,1);
+     film.style.setProperty('--frame-width',full.w.toFixed(2)+'px');
+     film.style.setProperty('--frame-height',full.h.toFixed(2)+'px');
      previousTime=-1;
      previous=-1;
      tick();
@@ -302,6 +384,7 @@ export default function Equipment(){
        window.addEventListener('scroll',tick,{passive:true});
        measure();
      }else{
+       changeClip('idle');
        node.classList.remove('cinema');
        window.removeEventListener('scroll',tick);
      }
@@ -361,7 +444,7 @@ export default function Equipment(){
              <span className="equipment-name">{s.name}</span>
            </div>
          }
-         {s.kind==='lens'&&<LensFrame/>}
+         {s.kind==='lens'&&<LensFrame phase={linear?(wide?'open':'idle'):clip} animate={mode==='motion'}/>}
        </article>
      )}</div>
      <div className="scene-footer">
