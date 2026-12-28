@@ -109,7 +109,7 @@ test('only the expected application bundle, stylesheet and structured data may l
     });
     const scripts = code.match(/<script\b/gi) || [];
     assert.equal(scripts.length, interactive ? 1 : 0, url);
-    if (interactive) assert.match(code, /<script data-cfasync="false" defer src="\/assets\/app\.js\?v=[a-f0-9]{12}" integrity="sha384-[a-zA-Z0-9+/]{64}"><\/script>/);
+    if (interactive) assert.match(code, /<script data-cfasync="false" defer src="\/assets\/app\.js\?v=[a-f0-9]{16}" integrity="sha384-[a-zA-Z0-9+/]{64}"><\/script>/);
     const sheets = code.match(/<link\b[^>]*stylesheet[^>]*>/gi) || [];
     assert.equal(sheets.length, 1, url);
     assert(sheets[0].includes('href="/assets/' + (interactive ? 'style' : 'service') + '.css?v='));

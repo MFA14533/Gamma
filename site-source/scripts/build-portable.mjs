@@ -23,7 +23,7 @@ fs.writeFileSync('dist/assets/app.js',transformSync(`(()=>{${runtime()};__r(${en
 const react=add(require.resolve('react')),renderer=add(require.resolve('react-dom/server.browser'));
 const html=vm.runInNewContext(`${runtime()};__r(${renderer}).renderToString(__r(${react}).createElement(__r(${app}).default))`,{TextEncoder,TextDecoder,setTimeout,clearTimeout,console});
 const styles=await postcss([tailwind({content:['./src/App.tsx']})]).process(fs.readFileSync('src/index.css','utf8'),{from:'src/index.css'});fs.writeFileSync('dist/assets/style.css',transformSync(styles.css,{loader:'css',minify:true}).code);
-const revision=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0,12);
+const revision=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0,16);
 const cssUrl='/assets/style.css?v='+revision('dist/assets/style.css'),jsUrl='/assets/app.js?v='+revision('dist/assets/app.js');
 const data=add(path.join(root,'src/data/services.ts')), inquiry=add(path.join(root,'src/data/inquiry.ts'));
 const {services,quickQuoteUrl}=vm.runInNewContext(`${runtime()};({services:__r(${data}).services,quickQuoteUrl:__r(${inquiry}).quickQuoteUrl})`);
