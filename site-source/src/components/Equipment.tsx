@@ -1,3 +1,4 @@
+import { clampUnit, ease, lensGeometry } from './lensFrame.ts';
 import CameraImage from './CameraImage.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Plus, X } from 'lucide-react';
@@ -54,29 +55,54 @@ const scenes=[
 ];
 // Reserve a stretch of native scroll for the lens without changing the timing of the other cuts.
 const lensIndex=scenes.findIndex(s=>s.kind==='lens');
-const lensHold=1.45;
+const lensHold=2;
 const steps=scenes.length-1+lensHold;
-const clampUnit=(x:number)=>Math.max(0,Math.min(1,x));
-function ease(x:number){
- const t=clampUnit(x);
- return t*t*(3-2*t);
-}
-
 function LensView(){
  const lens=scenes[lensIndex];
  return <div className="lens-view">
    <img className="lens-optic" src={'/images/'+lens.image} alt={lens.alt} width={lens.size?.[0]} height={lens.size?.[1]} loading="lazy" decoding="async"/>
-   <figure className="lens-frame" id="lens-frame">
-     <div className="lens-crop">
-       <img src="/media/musikinin-zirvesinde.webp"
-         srcSet="/media/musikinin-zirvesinde-640.webp 640w, /media/musikinin-zirvesinde.webp 1152w"
-         sizes="(max-width:760px) 88vw, 52vw" width="1152" height="648" loading="lazy" decoding="async"
-         alt="Musikinin Zirvesinde belgeselinden bir karede ud çalan müzisyen ve yanındaki nota sehpası"/>
-     </div>
-     <figcaption>Kadraj simülasyonu <span>3:2 → 2,40:1</span></figcaption>
-   </figure>
    <span className="lens-flare" aria-hidden="true"/>
  </div>;
+}
+
+// Keep the film outside the optical perspective and blur layers. This allows
+// its edges to reach the viewport even on narrow, inset mobile layouts.
+function LensFrame(){
+ return <figure className="lens-frame" id="lens-frame">
+   <div className="lens-crop">
+     <img src="/media/musikinin-zirvesinde.webp" width="1152" height="648" loading="lazy" decoding="async"
+       alt="Musikinin Zirvesinde belgeselinden bir karede ud çalan müzisyen ve yanındaki nota sehpası"/>
+   </div>
+   <figcaption>
+     <span className="lens-ratio">Kadraj simülasyonu <b>3:2 → 2,40:1</b></span>
+     <span className="lens-credit"><small>Belgesel · Kadraj simülasyonu</small>Musikinin Zirvesinde</span>
+   </figcaption>
+ </figure>;
+}
+
+// Measured on resize only. Subtract the stage offset so the entrance point
+// is correct even if the section has not yet reached its sticky position.
+function lensBounds(sticky:HTMLElement,optic:HTMLElement,film:HTMLElement){
+ const stage=sticky.getBoundingClientRect(),box=optic.getBoundingClientRect();
+ return {
+   width:film.clientWidth,height:film.clientHeight,
+   startX:box.left+box.width/2,
+   startY:box.top-stage.top+box.height/2+(parseFloat(getComputedStyle(sticky).top)||0),
+   size:Math.min(box.width,box.height*2.15,1100)
+ };
+}
+
+function paintFrame(film:HTMLElement,bounds:ReturnType<typeof lensBounds>,time:number){
+ const {width,height}=bounds;
+ if(!width||!height)return;
+ const {left,top,w,h,imageW,imageX,expand}=lensGeometry(bounds,time);
+ const px=(n:number)=>n.toFixed(2)+'px';
+ film.style.setProperty('--window', [top,width-left-w,height-top-h,left].map(px).join(' '));
+ film.style.setProperty('--film-transform','translate3d('+px(imageX)+','+px(top)+',0) scale('+(imageW/width).toFixed(6)+')');
+ film.style.setProperty('--caption-y',px(top+h+11));
+ film.style.setProperty('--ratio-alpha',(ease((time-.32)/.16)*(1-ease((time-.59)/.11))).toFixed(3));
+ film.style.setProperty('--cover',expand.toFixed(4));
+ film.style.setProperty('--credit',ease((time-.76)/.15).toFixed(4));
 }
 
 const postTools=[
@@ -190,7 +216,11 @@ export default function Equipment(){
    const layers=node.querySelectorAll<HTMLElement>('.scene-haze,.depth-foreground');
    const compact=matchMedia('(max-width:760px), (max-height:650px)');
    const animate=mode==='motion';
-   const lens=panels[lensIndex].querySelector<HTMLElement>('.lens-view')!;
+   const lens=panels[lensIndex];
+   const optic=lens.querySelector<HTMLElement>('.lens-view')!;
+   const film=lens.querySelector<HTMLElement>('.lens-frame')!;
+   const footer=node.querySelector<HTMLElement>('.scene-footer')!;
+   let bounds:ReturnType<typeof lensBounds>;
    let wasWide:boolean|undefined,previousTime=-1;
    node.style.setProperty('--scene-steps',String(steps));
    let frame=0,last=-1,previous=-1,visible=false,start=0,travel=1;
@@ -205,15 +235,29 @@ export default function Equipment(){
      const raw=position<lensIndex?position:time<1?lensIndex:position-lensHold;
      const base=Math.floor(raw);
      const stage=animate?base+ease((raw-base-.19)/.62):Math.round(raw);
-     if(Math.abs(stage-lensIndex)<1&&time!==previousTime){
-       previousTime=time;
-       const open=time>=.57;
+     const onLens=Math.abs(stage-lensIndex)<1;
+     const open=time>=.48;
+     const filmTime=animate?time:Number(open);
+     const exit=animate?ease((raw-lensIndex-.1)/.43):Number(stage>lensIndex);
+     node.classList.toggle('cinema',onLens&&filmTime>=.45&&exit<.55);
+     // The mobile chapter rail changes edges only while it is transparent.
+     if(compact.matches&&onLens&&animate){
+       const rail=Math.min(ease(Math.abs(filmTime-.45)/.09),ease(Math.abs(exit-.55)/.38));
+       footer.style.setProperty('--rail-alpha',rail.toFixed(3));
+     }else if(footer.style.getPropertyValue('--rail-alpha')){
+       footer.style.removeProperty('--rail-alpha');
+     }
+     if(onLens){
        if(wasWide!==open){wasWide=open;setWide(open)}
-       const reveal=animate?ease((time-.12)/.26):Number(open);
-       const frameWidth=animate?ease((time-.38)/.5):Number(open);
-       lens.style.setProperty('--reveal',reveal.toFixed(4));
-       lens.style.setProperty('--crop',((1-frameWidth)*18.75).toFixed(3)+'%');
-       lens.style.setProperty('--glint',animate?(ease((time+.02)/.2)*(1-ease((time-.18)/.17))).toFixed(3):'0');
+       if(filmTime!==previousTime){
+         previousTime=filmTime;
+         const reveal=ease((filmTime-.08)/.18);
+         lens.style.setProperty('--reveal',reveal.toFixed(4));
+         lens.style.setProperty('--room',(1-ease((filmTime-.24)/.14)).toFixed(4));
+         optic.style.setProperty('--glint',animate?(ease((time+.02)/.15)*(1-ease((time-.13)/.1))).toFixed(3):'0');
+         if(reveal>0)paintFrame(film,bounds,filmTime);
+       }
+       film.style.setProperty('--film-alpha',(1-exit).toFixed(4));
      }
      const next=Math.round(stage);
      if(next!==last){last=next;setActive(next)}
@@ -246,6 +290,8 @@ export default function Equipment(){
    const measure=()=>{
      if(!visible)return;
      ({start,travel}=track(node,sticky));
+     bounds=lensBounds(sticky,optic,film);
+     previousTime=-1;
      previous=-1;
      tick();
    };
@@ -256,6 +302,7 @@ export default function Equipment(){
        window.addEventListener('scroll',tick,{passive:true});
        measure();
      }else{
+       node.classList.remove('cinema');
        window.removeEventListener('scroll',tick);
      }
    },{rootMargin:'100px'});
@@ -263,6 +310,8 @@ export default function Equipment(){
    const resize=new ResizeObserver(measure);
    resize.observe(node);
    resize.observe(sticky);
+   resize.observe(film);
+   resize.observe(optic);
    resize.observe(document.body);
    compact.addEventListener('change',measure);
    document.addEventListener('visibilitychange',measure);
@@ -270,7 +319,8 @@ export default function Equipment(){
      cancelAnimationFrame(frame);
      observer.disconnect();
      resize.disconnect();
-     node.classList.remove('in-view');
+     node.classList.remove('in-view','cinema');
+     footer.style.removeProperty('--rail-alpha');
      window.removeEventListener('scroll',tick);
      compact.removeEventListener('change',measure);
      document.removeEventListener('visibilitychange',measure);
@@ -293,7 +343,7 @@ export default function Equipment(){
        <span className="scene-counter">0{active+1} <i>/ 0{scenes.length}</i></span>
      </div>
      <div className="equipment-panels">{scenes.map((s,i)=>
-       <article key={s.label} className={'equipment-panel scene-'+(s.kind??s.setStep)} id={'shot-'+i}
+       <article key={s.label} className={'equipment-panel scene-'+(s.kind??s.setStep)+(linear&&wide&&i===lensIndex?' lens-wide':'')} id={'shot-'+i}
          aria-hidden={!linear&&active!==i}>
          <div className="equipment-copy">
            <p className="scene-label">0{i+1} — {s.label}{s.kind!=='post'&&<span className="compact-model">{s.name}</span>}</p>
@@ -304,13 +354,14 @@ export default function Equipment(){
            {linear&&<SceneActions index={i} wide={wide} toggleFrame={()=>setWide(!wide)}/>}
          </div>
          {s.kind==='post'?<PostWorkspace/>:
-           <div className={'equipment-visual'+(linear&&wide&&i===lensIndex?' lens-wide':'')}>
+           <div className="equipment-visual">
              <div className="object-orbit" aria-hidden="true"/>
              {s.kind==='lens'?<LensView/>:s.image==='camera-cutout.webp' ? <CameraImage alt={s.alt}/> :
                <img className="equipment-object" src={'/images/'+s.image} alt={s.alt} width={s.size?.[0]??(s.kind==='aerial'?576:1200)} height={s.size?.[1]??(s.kind==='aerial'?576:1000)} loading="lazy" decoding="async"/>}
              <span className="equipment-name">{s.name}</span>
            </div>
          }
+         {s.kind==='lens'&&<LensFrame/>}
        </article>
      )}</div>
      <div className="scene-footer">

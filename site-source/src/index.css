@@ -129,7 +129,7 @@ html[data-motion=off]{scroll-behavior:auto}html[data-motion=off] *,html[data-mot
 @media(prefers-reduced-motion:reduce){.process-card,.process-card>img,.process-dialog[open],.process-dots span{transition:none;animation:none}.process-rail{scroll-behavior:auto}}
 
 /* Fifth chapter: a complete edit-suite scene, with readable service/tool pairings. */
-@media(min-width:761px){.equipment:not(.linear){height:calc(100svh + var(--scene-steps,7.45) * 82svh)}.scene-footer{gap:24px}.scene-nav{gap:clamp(12px,2vw,30px)}.scene-nav button{min-width:0}.scene-nav button:last-child{white-space:nowrap}.scene-nav button span{margin-right:9px}}
+@media(min-width:761px){.equipment:not(.linear){height:calc(100svh + var(--scene-steps,8) * 82svh)}.scene-footer{gap:24px}.scene-nav{gap:clamp(12px,2vw,30px)}.scene-nav button{min-width:0}.scene-nav button:last-child{white-space:nowrap}.scene-nav button span{margin-right:9px}}
 .scene-aerial .equipment-copy h2{font-size:clamp(54px,6vw,94px)}
 .scene-aerial .scene-description{max-width:345px;line-height:1.65;margin:20px 0}
 .scene-aerial .equipment-object{width:112%;max-width:720px;transform:none}
@@ -538,7 +538,7 @@ html:has(.equipment-sheet[open]) {overflow:hidden;scrollbar-gutter:stable}
     --viewport:100vh;
     --viewport:100svh;
     scroll-margin-top:0;
-    height:calc(var(--viewport) + var(--scene-steps,7.45) * max(330px,73svh));
+    height:calc(var(--viewport) + var(--scene-steps,8) * max(330px,73svh));
   }
   #production:not(.linear) .equipment-stage {
     position:sticky;top:var(--header-height);
@@ -690,11 +690,10 @@ html:has(.equipment-sheet[open]) {overflow:hidden;scrollbar-gutter:stable}
 @media(prefers-reduced-motion:reduce) {
   .scene-preview,.scene-preview svg {transition:none}
 }
-/* Match the lens to the camera cut. The film keeps its pixel scale as the mask opens.
-   At 18.75% on both sides, 62.5% of a 2.40:1 image is a 3:2 frame. */
+.scene-lens {--reveal:0;--room:1}
 .lens-view {
-  --reveal:0;--crop:18.75%;--glint:0;
-  position:absolute;inset:0;display:grid;place-items:center;container-type:size;
+  --glint:0;
+  position:absolute;inset:0;display:grid;place-items:center;
   filter:blur(var(--focus-blur,0px))
 }
 .lens-optic {
@@ -705,23 +704,89 @@ html:has(.equipment-sheet[open]) {overflow:hidden;scrollbar-gutter:stable}
     rotate(calc(var(--drift,0) * -8deg + var(--reveal) * 4deg)) scale(calc(1 + var(--reveal) * .14))
 }
 .lens-frame {
-  position:relative;width:100%;max-width:1100px;margin:0;
-  opacity:var(--reveal);transform:translate3d(0,calc(var(--distance,0) * -3svh),0)
+  margin:0;pointer-events:none;position:absolute;inset:0;z-index:3;
+  opacity:calc(var(--reveal) * var(--film-alpha,1));overflow:hidden;
 }
-@supports (width:1cqh) {
-  .lens-frame {width:min(100%,calc(230cqh - 60px))}
+.equipment.in-view:not(.linear) .lens-frame {position:fixed}
+.lens-crop {
+  position:absolute;inset:0;clip-path:inset(var(--window,50%));
+  background:#090a0d;overflow:hidden
 }
-.lens-crop {position:relative;aspect-ratio:12/5;clip-path:inset(0 var(--crop));background:#0b0c0e}
-.lens-crop img {display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.lens-crop img {
+  display:block;width:100%;height:auto;max-width:none;
+  transform-origin:0 0;transform:var(--film-transform,none)
+}
 .lens-crop::after {
-  content:'';position:absolute;inset:0 var(--crop);box-shadow:inset 0 0 0 1px #ffffff36;
-  background:linear-gradient(90deg,#03030544,transparent 14% 86%,#03030544)
+  content:'';position:absolute;inset:0;opacity:var(--cover,0);
+  background:linear-gradient(180deg,#06070846,transparent 17% 55%,#05060955 69%,#040506ec),
+    linear-gradient(90deg,#09080a35,transparent 46%)
 }
-.lens-frame figcaption {
-  display:flex;justify-content:space-between;align-items:center;margin:11px 0 0;
-  font:500 clamp(10px,1vw,12px)/1.25 'IBM Plex Mono',monospace;color:#b7bbc8;letter-spacing:.025em
+.lens-ratio,.lens-credit small {
+  font:500 clamp(10px,1vw,12px)/1.35 'IBM Plex Mono',monospace;letter-spacing:.05em;color:#d4d5dc
 }
-.lens-frame figcaption span {color:#eee}
+.lens-ratio {
+  position:absolute;left:0;right:0;top:0;transform:translate3d(0,var(--caption-y,0px),0);
+  opacity:var(--ratio-alpha,0);display:flex;justify-content:space-between;
+  padding:0 7%;text-shadow:0 1px 4px #000
+}
+.lens-ratio b {color:white;font-weight:500}
+.lens-credit {
+  display:block;position:absolute;left:7%;bottom:clamp(138px,18svh,210px);
+  font:500 clamp(36px,4.6vw,84px)/1.04 'Barlow Condensed',Impact,sans-serif;
+  color:#fff;letter-spacing:-.015em;text-shadow:0 2px 15px #0006;
+  opacity:var(--credit,0);transform:translate3d(0,calc(16px - 16px * var(--credit,0)),0)
+}
+.lens-credit small {
+  display:flex;align-items:center;gap:10px;margin-bottom:10px;
+  color:#f5e8e4;letter-spacing:.1em;text-transform:uppercase
+}
+.lens-credit small::before {content:'';width:25px;height:2px;background:var(--red)}
+.equipment:not(.linear) .scene-lens .equipment-copy,
+.equipment:not(.linear) .scene-lens .equipment-name {opacity:calc(var(--room) * var(--copy-alpha,1))}
+.scene-lens .object-orbit {opacity:var(--room)}
+/* While the film fills the viewport leave its controls available, without
+   changing header geometry or the scroll position underneath an open dialog. */
+.equipment.cinema .scene-preview {background:#08090cba;border-color:#ffffff57}
+.equipment.cinema .scene-nav button:not(.active),
+.equipment.cinema .scene-nav button:not(.active) span {color:#d7d8df}
+.equipment.cinema :is(.equipment-note,.depth-foreground,.scene-counter,.scene-heading .eyebrow),
+.equipment.cinema .equipment-stage::before,.equipment.cinema .equipment-stage::after {opacity:0}
+html:has(#production.cinema) header:not(:has(nav.open,:focus-visible)),
+html:has(#production.cinema) :is(.floating-contact,#root>.motion-control):not(:focus-visible) {
+  opacity:0;pointer-events:none
+}
+@media(prefers-reduced-motion:no-preference) {
+  header,.equipment :is(.equipment-note,.scene-counter,.scene-heading .eyebrow,.services-shortcut) {transition:opacity .22s ease}
+  .equipment .scene-heading>.scene-actions {transition:translate .3s ease}
+  .scene-lens.stage-on .lens-crop img {will-change:transform}
+}
+@media(min-width:761px) and (min-height:651px) {
+  .equipment.cinema .scene-heading>.scene-actions {translate:76px 0}
+  .equipment.cinema .scene-counter {pointer-events:none}
+}
+@media(max-width:760px),(max-height:650px) {
+  .lens-credit {left:6%;bottom:clamp(112px,14svh,160px);font-size:clamp(28px,8.4vw,48px)}
+  .lens-ratio {padding-inline:6%}
+  #production.cinema .services-shortcut:not(:focus-visible) {opacity:0;pointer-events:none}
+  #production:not(.linear) .scene-footer:not(:has(:focus-visible)) {opacity:var(--rail-alpha,1)}
+  #production.cinema:not(.linear) .scene-footer {top:auto;bottom:2px}
+}
+@media(max-height:650px) and (min-width:521px),(max-height:515px) {
+  #production.cinema:not(.linear) .scene-footer {top:auto;bottom:12px}
+  .lens-credit {left:4%;bottom:75px;font-size:clamp(22px,6.6svh,36px)}
+  .lens-credit small {margin-bottom:6px;font-size:9px}
+  .lens-ratio {display:none}
+}
+@media(min-width:761px) and (min-height:651px) and (max-height:820px) {
+  .lens-ratio {display:none}
+}
+.equipment.linear .lens-frame {display:none}
+.equipment.linear .lens-wide {--reveal:1}
+.equipment.linear .lens-wide .lens-frame {
+  display:block;position:relative;grid-column:1/-1;width:100%;aspect-ratio:2.4;--window:0px;--cover:1;--credit:1
+}
+.equipment.linear .lens-wide .equipment-visual {display:none}
+.equipment.linear .lens-wide .lens-credit {bottom:10%;font-size:clamp(20px,4vw,42px)}
 .lens-flare {
   position:absolute;top:54%;left:-11%;width:116%;height:2px;opacity:var(--glint);
   background:linear-gradient(90deg,transparent,#458fff52 20%,#9ae3ff 37%,#effbff 40%,#589bff99 49%,transparent);
@@ -730,7 +795,6 @@ html:has(.equipment-sheet[open]) {overflow:hidden;scrollbar-gutter:stable}
 .lens-flare::before {
   content:'';position:absolute;inset:-20px 0;background:radial-gradient(ellipse at 40% center,#438eff66,transparent 60%)
 }
-.equipment.linear .lens-wide .lens-view {--reveal:1;--crop:0%}
 @media(min-width:761px) and (min-height:651px) {
   .scene-lens .lens-view {bottom:clamp(36px,6svh,78px)}
   .scene-lens .equipment-copy h2 {font-size:clamp(50px,min(6.2vw,11svh),106px)}
