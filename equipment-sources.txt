@@ -1,6 +1,10 @@
 camera — https://images.blackmagicdesign.com/images/products/blackmagiccinemacamera/landing/hero/hero-xl.jpg?_v=1694504428
-light — https://cdn.shopify.com/s/files/1/1343/1935/files/LS600dPro-_1.png?v=1708329212&width=1400
-sound — https://edge.rode.com//images/page/1857/modules/4409/RØDE_NTG-5_PG2-R_KIT_3-QUARTER_STEP2_1080x1080.png
+Godox LP600R K2 — Temsili görsel için ürün referansı https://godox.com.tr/files/godox/LP600R-ikili/LP600R-SOFT.jpg
+https://godox.com.tr/katalog/urun/godox_lp600r_k2_rgb_2_x_kit_panel_led_isik
+https://www.godox.com/product-b/LP-Series.html
+RØDE NTG4+ — https://edge.rode.com//images/page/346/modules/1210/R%C3%98DE_NTG4+_FRONT_1080x1080.png
+https://rode.com/en-us/products/ntg4plus
+https://edge.rode.com/pdf/products/89/NTG4%20_DS_V03.pdf
 DJI RS 4 Pro — Official product image: https://se-cdn.djiits.com/tpc/uploads/spu/cover/5924fa618ac9f4e60e2e459f119a0daa@ultra.png
 Source page: https://store.dji.com/product/dji-rs-4-pro
 DJI Mini 5 Pro — Official product image: https://se-cdn.djiits.com/stormsend/uploads/8334aeee4516f76d50dd9ab717696f66.png

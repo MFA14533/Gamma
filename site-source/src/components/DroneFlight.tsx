@@ -7,14 +7,21 @@ export default function DroneFlight() {
     const hero = el?.closest<HTMLElement>('.hero');
     if (!el || !hero || !window.IntersectionObserver || !window.ResizeObserver) return;
 
-    const compact = matchMedia('(max-width:760px), (prefers-reduced-motion:reduce)');
+    const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+    const touch = matchMedia('(max-width:760px), (hover:none), (pointer:coarse)');
     let frame = 0, start = 0, height = 1, visible = false, enabled = false;
 
     const paint = () => {
       frame = 0;
       if (!visible || document.hidden) return;
       const p = Math.max(0, Math.min(1, (scrollY - start) / height));
-      el.style.transform = `translate3d(${-12*p}px,${24*p}px,0) rotate(${-4+2*p}deg)`;
+      const drift = touch.matches ? p * .7 : p;
+      el.style.transform = `translate3d(${-12*drift}px,${24*drift}px,0) rotate(${-4+2*drift}deg)`;
+      // Use the same frame as the drone. Scrolling replaces pointer parallax on touch.
+      if (touch.matches) {
+        hero.style.setProperty('--pan-x', `${p * 12}px`);
+        hero.style.setProperty('--pan-y', `${p * -18}px`);
+      }
     };
     const schedule = () => {
       if (visible && !frame && !document.hidden) frame = requestAnimationFrame(paint);
@@ -48,18 +55,22 @@ export default function DroneFlight() {
       observer.disconnect();
       pause();
       el.style.removeProperty('transform');
+      hero.style.removeProperty('--pan-x');
+      hero.style.removeProperty('--pan-y');
     };
     const sync = () => {
-      if (compact.matches || document.documentElement.dataset.motion === 'off') return stop();
+      if (reduced.matches || document.documentElement.dataset.motion === 'off') return stop();
       enabled = true;
       observer.observe(hero);
     };
     sync();
-    compact.addEventListener('change', sync);
+    reduced.addEventListener('change', sync);
+    touch.addEventListener('change', schedule);
     window.addEventListener('gamma-motion', sync);
     return () => {
       stop();
-      compact.removeEventListener('change', sync);
+      reduced.removeEventListener('change', sync);
+      touch.removeEventListener('change', schedule);
       window.removeEventListener('gamma-motion', sync);
     };
   }, []);

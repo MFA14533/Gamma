@@ -9,18 +9,18 @@ const scenes=[
    ['Blackmagic RAW','Çekimden sonra beyaz dengesine ve renklere ince ayar yapabiliyoruz.']
   ]
  },
- {label:'IŞIK',title:<>Gölgeyi kur.<br/><em>Hikâyeyi aç.</em></>,image:'light.webp',name:'Işık & atmosfer',copy:'Yüzü saran yumuşak bir ışık ya da keskin bir silüet. Işığın yönünü ve sertliğini sahnenin duygusuna göre seçiyoruz.',spec:'IŞIK TASARIMI / KONTROLLÜ KONTRAST',alt:'Reflektörlü profesyonel prodüksiyon ışığı',
+ {label:'IŞIK',title:<>Işığa<br/><em>yön ver.</em></>,image:'godox-lp600r-k2.webp',size:[1536,1024],name:'Godox LP600R K2',copy:'Bir panelle yüzdeki gölgeleri yumuşatıyor, diğeriyle arka plana renk ve derinlik katıyoruz.',spec:'2 × RGB LED PANEL / PETEKLİ SOFTBOX',alt:'Godox LP600R K2 RGB ikili LED ışık kiti ve iki petekli softbox, temsili görünüm',
   features:[
-   ['Yumuşak ışık','Röportajlarda ışığı dağıtarak yüzdeki keskin gölgeleri yumuşatıyoruz.'],
-   ['Yönlü ışık','Işığı yandan vererek kumaşın dokusunu veya ürünün yüzeyini belirginleştiriyoruz.'],
-   ['Kontur ışığı','Arkadan gelen ince bir ışıkla kişiyi karanlık fondan ayırıyoruz.']
+   ['İki RGB LED panel','Her biri 60 W gücündeki panellerin rengini ve parlaklığını ayrı ayrı ayarlıyoruz. Böylece fondaki renk değişirken yüzün ışığını koruyabiliyoruz.'],
+   ['İki petekli softbox','Softbox’lar yüzdeki gölgeleri yumuşatıyor. Önlerindeki petekler ışığın arka plana taşmasını sınırlıyor.'],
+   ['1.800–10.000 K','Renk sıcaklığını, gün batımının sıcak tonlarından soğuk pencere ışığına kadar sahnedeki doğal ışıkla eşleştiriyoruz.']
   ]
  },
- {label:'SES',title:<>Görünmeyeni<br/><em>hissettir.</em></>,image:'sound.webp',name:'Ses & mekân',copy:'Bir nefes, bir adım, mekânın sesi. Görüntünün dışında kalan dünyayı, izleyicinin hikâyeye bağlandığı bir deneyime dönüştürüyoruz.',spec:'SES KAYDI / DİYALOG / ATMOSFER',alt:'Profesyonel shotgun mikrofon ve titreşim önleyici bağlantısı',
+ {label:'SES',title:<>Her sözü<br/><em>duy.</em></>,image:'rode-ntg4-plus.webp',size:[1080,1080],name:'RØDE NTG4+',copy:'Mikrofonu kadrajın hemen dışında konuşmacıya yöneltiyoruz. Böylece kalabalık bir ortamda bile sesindeki ince ayrıntılar öne çıkıyor.',spec:'YÖNLÜ MİKROFON / DİYALOG KAYDI',alt:'RØDE NTG4+ yönlü shotgun mikrofon ve gövde üzerindeki filtre düğmeleri',
   features:[
-   ['Yönlü mikrofon','Mikrofonu konuşmacıya yönelterek çevredeki seslerin kayıttaki payını azaltıyoruz.'],
-   ['Titreşim yalıtımı','Mikrofon bağlantısı, hareket sırasında oluşan titreşimlerin kayda geçmesini azaltıyor.'],
-   ['Ortam kaydı','Mekânın doğal sesini ayrıca kaydedip kurgu geçişlerinde sesin sürekliliğini koruyoruz.']
+   ['Süperkardioid mikrofon','Dar kayıt açısı, röportajlarda yanlardan gelen sesleri azaltıp konuşmacının sesini öne çıkarıyor.'],
+   ['75 Hz filtre ve −10 dB ped','Düşük frekanslı uğultuları filtreliyoruz. Yüksek sesli sahnelerde sinyal seviyesini düşürerek kaydın bozulma riskini azaltıyoruz.'],
+   ['150 saati aşan pil ömrü','Dahili şarjlı pil, uzun belgesel çekimlerinde harici güç kaynağına ihtiyaç duymadan ses almamızı sağlıyor.']
   ]
  },
  {label:'STABİLİTE',title:<>Akışta<br/><em>kal.</em></>,image:'rs4-pro.webp',name:'DJI RS 4 Pro',copy:'DJI RS 4 Pro ile yürüyüşte ve takip çekimlerinde kadrajı dengede tutuyoruz.',spec:'GIMBAL / DJI RS 4 PRO',alt:'Kamera takılı DJI RS 4 Pro üç eksenli gimbal stabilizatör',
@@ -107,6 +107,49 @@ function FeatureSheet({index}:{index:number}){
  </dialog>;
 }
 
+// On older touch browsers, scrub the same CSS keyframes in both scroll directions.
+// Measure the stationary frames, never the images being transformed inside them.
+function followShots(node:HTMLElement){
+ if(CSS.supports('view-timeline-name: --shot')&&CSS.supports('animation-timeline: --shot'))return;
+ if(!Element.prototype.getAnimations)return;
+ const visible=new Map<Element,Animation[]>();
+ let frame=0;
+ const update=()=>{
+   frame=0;
+   if(document.hidden)return;
+   const height=innerHeight;
+   const times=Array.from(visible,([target,animations])=>{
+     const rect=target.getBoundingClientRect();
+     const progress=Math.max(0,Math.min(1,(height-rect.top)/(height+rect.height)));
+     return {animations,time:progress*1000};
+   });
+   for(const {animations,time} of times){
+     for(const animation of animations)animation.currentTime=time;
+   }
+ };
+ const tick=()=>{if(!frame&&visible.size&&!document.hidden)frame=requestAnimationFrame(update)};
+ const observer=new IntersectionObserver(entries=>{
+   for(const {target,isIntersecting} of entries){
+     target.classList.toggle('scrub-shot',isIntersecting);
+     if(isIntersecting)visible.set(target,target.getAnimations({subtree:true}));
+     else visible.delete(target);
+   }
+   tick();
+ },{rootMargin:'80px'});
+ node.querySelectorAll('.equipment-visual,.post-figure').forEach(el=>observer.observe(el));
+ window.addEventListener('scroll',tick,{passive:true});
+ window.addEventListener('resize',tick);
+ document.addEventListener('visibilitychange',tick);
+ return()=>{
+   cancelAnimationFrame(frame);
+   observer.disconnect();
+   for(const el of visible.keys())el.classList.remove('scrub-shot');
+   window.removeEventListener('scroll',tick);
+   window.removeEventListener('resize',tick);
+   document.removeEventListener('visibilitychange',tick);
+ };
+}
+
 export default function Equipment(){
  const root=useRef<HTMLElement>(null);
  const [active,setActive]=useState(0);
@@ -132,31 +175,7 @@ export default function Equipment(){
  useEffect(()=>{
    const node=root.current;
    if(!node||!mode||mode==='still')return;
-   if(mode==='stacked'){
-     // Use the browser's scroll timeline where available, with a short entrance as fallback.
-     if(CSS.supports('animation-timeline: view()')&&CSS.supports('animation-range: entry 0% cover 80%'))return;
-     if(!('IntersectionObserver' in window)||!Element.prototype.animate)return;
-     const running=new Set<Animation>();
-     const observer=new IntersectionObserver(entries=>{
-       for(const entry of entries){
-         if(!entry.isIntersecting)continue;
-         observer.unobserve(entry.target);
-         // Leave restored positions and fast jumps fully visible.
-         if(document.hidden||entry.boundingClientRect.top<innerHeight*.55)continue;
-         const animation=entry.target.animate([
-           {opacity:.5,transform:'translateY(14px) scale(.975)'},
-           {opacity:1,transform:'translateY(0) scale(1)'}
-         ],{duration:480,easing:'cubic-bezier(.22,.75,.25,1)'});
-         running.add(animation);
-         animation.onfinish=()=>running.delete(animation);
-       }
-     },{rootMargin:'0px 0px 16px'});
-     node.querySelectorAll('.equipment-visual,.post-figure').forEach(el=>observer.observe(el));
-     return()=>{
-       observer.disconnect();
-       running.forEach(animation=>animation.cancel());
-     };
-   }
+   if(mode==='stacked')return followShots(node);
 
    const sticky=node.querySelector<HTMLElement>('.equipment-stage')!;
    const panels=[...node.querySelectorAll<HTMLElement>('.equipment-panel')];
@@ -227,7 +246,7 @@ export default function Equipment(){
    };
  },[mode]);
  const jump=(i:number)=>{const el=root.current;if(!el)return;if(linear){el.querySelectorAll('.equipment-panel')[i]?.scrollIntoView({behavior:'auto'});return}const sticky=el.querySelector<HTMLElement>(".equipment-stage")!;const inset=parseFloat(getComputedStyle(sticky).top)||0;window.scrollTo({top:scrollY+el.getBoundingClientRect().top-inset+(el.offsetHeight-sticky.offsetHeight)*i/(scenes.length-1),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
- return <section ref={root} id="production" className={'equipment'+(linear?' linear':'')} aria-label="Kadrajın arkasında">
+ return <section ref={root} id="production" className={'equipment'+(linear?' linear':'')+(mode==='stacked'?' motion-stack':'')} aria-label="Kadrajın arkasında">
    <div className="equipment-stage">
      <div className="scene-haze" aria-hidden="true"/><div className="depth-foreground" aria-hidden="true"/>
      <div className="scene-heading">
@@ -237,7 +256,8 @@ export default function Equipment(){
        <span className="scene-counter">0{active+1} <i>/ 0{scenes.length}</i></span>
      </div>
      <div className="equipment-panels">{scenes.map((s,i)=>
-       <article className={'equipment-panel scene-'+(s.kind??i)} key={s.label}
+       <div className="equipment-shot" key={s.label}>
+       <article className={'equipment-panel scene-'+(s.kind??i)}
          aria-hidden={!linear&&active!==i}>
          <div className="equipment-copy">
            <p className="scene-label">0{i+1} — {s.label}</p>
@@ -251,11 +271,12 @@ export default function Equipment(){
            <div className="equipment-visual">
              <div className="object-orbit" aria-hidden="true"/>
              {s.image==='camera-cutout.webp' ? <CameraImage alt={s.alt}/> :
-               <img className="equipment-object" src={'/images/'+s.image} alt={s.alt} width={s.kind==='aerial'?576:1200} height={s.kind==='aerial'?576:1000} loading="lazy" decoding="async"/>}
+               <img className="equipment-object" src={'/images/'+s.image} alt={s.alt} width={s.size?.[0]??(s.kind==='aerial'?576:1200)} height={s.size?.[1]??(s.kind==='aerial'?576:1000)} loading="lazy" decoding="async"/>}
              <span className="equipment-name">{s.name}</span>
            </div>
          }
        </article>
+       </div>
      )}</div>
      <div className="scene-footer">
        <div className="scene-nav">{scenes.map((s,i)=>

@@ -145,6 +145,23 @@ test('the aerial scene sits between the gimbal and post, with a lightweight loca
   assert(pages.get(base + 'elazig-drone-cekimi/').includes('DJI Mini 5 Pro'));
 });
 
+test('light and microphone use the current models, local images and matching features', () => {
+  for (const [index, file, model, spec, limit] of [
+    [1, 'godox-lp600r-k2.webp', 'Godox LP600R K2', '1.800–10.000 K', 215000],
+    [2, 'rode-ntg4-plus.webp', 'RØDE NTG4+', '75 Hz', 25000]
+  ]) {
+    const scene = home.split('class="equipment-panel scene-' + index + '"')[1].split('</article>')[0];
+    const sheet = home.split('id="equipment-features-' + index + '"')[1].split('</dialog>')[0];
+    assert(scene.includes('src="/images/' + file + '"') && scene.includes(model));
+    assert(scene.includes('loading="lazy"') && scene.includes('decoding="async"'));
+    assert(sheet.includes(model) && sheet.includes(spec));
+    const image = readFileSync('dist/images/' + file);
+    assert.equal(image.toString('ascii', 8, 12), 'WEBP');
+    assert(image.length > 0 && image.length < limit);
+  }
+  assert.doesNotMatch(home, /\/images\/(?:light|sound|hero-mic)\.webp/);
+});
+
 test('all six equipment sheets are labelled, dismissible and have three descriptions', () => {
   const panels = [...home.matchAll(/<dialog id="equipment-features-(\d+)" class="equipment-sheet"([^>]*)>([\s\S]*?)<\/dialog>/g)];
   assert.equal(panels.length, 6);
