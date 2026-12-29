@@ -81,14 +81,16 @@ export function useSiteMotion() {
         if (!entry.isIntersecting) continue;
         observer.unobserve(entry.target);
         if (document.hidden || entry.boundingClientRect.top < innerHeight * .62 || !entry.target.animate) continue;
+        const row = entry.target.matches('summary h3');
         const transition = entry.target.animate([
-          {opacity:.68, transform:'translateY(12px)'}, {opacity:1, transform:'translateY(0)'}
-        ], {duration:380, easing:'cubic-bezier(.22,.75,.25,1)'});
+          {opacity:.65, transform:row?'translateX(-18px)':'translateY(16px)'},
+          {opacity:1, transform:'translate(0,0)'}
+        ], {duration:row?480:430, easing:'cubic-bezier(.22,.75,.25,1)'});
         running.add(transition);
         transition.onfinish = () => running.delete(transition);
       }
     }, {rootMargin:'0px 0px 12px'});
-    document.querySelectorAll('.section-heading,.studio-grid>div,.contact-grid>div:first-child,.process-card')
+    document.querySelectorAll('.section-heading,.studio-grid>div,.contact-grid>div:first-child,.process-card,.service-list summary h3,.team-person')
       .forEach(el => observer.observe(el));
     return () => { observer.disconnect(); running.forEach(a => a.cancel()) };
   }, [off]);

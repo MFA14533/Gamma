@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
 import { buildInquiryUrl, quickQuoteUrl } from '../src/data/inquiry.ts';
-import { services } from '../src/data/services.ts';
+import { services, nearbyProvinces } from '../src/data/services.ts';
 import { clients, films } from '../src/data/portfolio.ts';
 import { lensGeometry } from '../src/components/lensFrame.ts';
 import rule from './cloudflare-headers.json' with { type: 'json' };
@@ -36,6 +36,48 @@ test('canonical URLs, contact links and public assets resolve locally', () => {
       else if(dest.hash) assert(page.includes('id="'+dest.hash.slice(1)+'"'),target);
     }
   }
+});
+
+test('local services, site identity and customer-facing information match across all seven pages', () => {
+  const titles=new Set(), descriptions=new Set();
+  const region=['Elazığ',...nearbyProvinces];
+  assert.equal(new Set(region).size,6);
+  for(const [url,html] of pages){
+    const title=html.match(/<title>([^<]+)<\/title>/)[1];
+    const description=html.match(/<meta name="description" content="([^"]+)"/)[1];
+    titles.add(title);
+    descriptions.add(description);
+    assert(title.includes('Elazığ')&&title.includes('Gamma Productions'));
+    assert(description.includes('Elazığ')&&description.length<=170);
+    for(const kind of ['og','twitter']){
+      assert(html.includes(kind+':title" content="'+title+'"'));
+      assert(html.includes(kind+':description" content="'+description+'"'));
+    }
+    const graph=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'];
+    const business=graph.find(x=>x['@type']==='Organization');
+    assert.equal(business.url,base);
+    assert(!business.address.streetAddress);
+    assert.deepEqual(business.areaServed.map(x=>x.name),region);
+    assert.deepEqual(business.contactPoint.areaServed,business.areaServed);
+    const visible=html.split('<body>')[1];
+    for (const province of region) assert(visible.includes(province),url+' '+province);
+    if (url===base){
+      assert.equal(graph.find(x=>x['@type']==='WebSite').publisher['@id'],business['@id']);
+      const offers=business.hasOfferCatalog.itemListElement;
+      assert.deepEqual(offers.map(o=>o.url),paths.slice(1).map(p=>base+p));
+      const direct=visible.match(/class="service-guide">([\s\S]*?)<\/div>/)[1];
+      for (const key of ['reklam-filmi','tanitim-filmi','sosyal-medya-videosu']) assert(direct.includes('href="/elazig-'+key+'/"'));
+      assert(/sosyal medya.+Reels/.test(description));
+    }else{
+      const service=graph.find(x=>x['@type']==='Service');
+      assert.equal(service.url,url);
+      assert.equal(service.provider['@id'],business['@id']);
+      assert.deepEqual(service.areaServed,business.areaServed);
+      assert.equal(graph.find(x=>x['@type']==='BreadcrumbList').itemListElement.at(-1).item,url);
+    }
+  }
+  assert.equal(titles.size,pages.size);
+  assert.equal(descriptions.size,pages.size);
 });
 
 test('policy precedes resources, external tabs are isolated and integrity matches', () => {

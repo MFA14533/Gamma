@@ -50,7 +50,7 @@ figure img{width:100%;object-fit:cover;aspect-ratio:1.5;background:#171719}
 figcaption{justify-content:space-between;gap:10px;color:#b3b3ba;margin-top:12px;font-size:12px}
 figcaption span+span{white-space:nowrap;color:#9e9ea7}
 .split{grid-template-columns:37% minmax(0,1fr);align-items:start;border-top:1px solid var(--line);padding:clamp(52px,6vw,94px) 0}
-.scene p:not(.label),#teklif p:not(.label){color:#dfdfe1;font-size:clamp(18px,1.55vw,24px);line-height:1.6}
+.scene p:not(.label),#teklif p:not(.label,.area){color:#dfdfe1;font-size:clamp(18px,1.55vw,24px);line-height:1.6}
 .scene .more{display:inline-flex;margin-top:18px}
 ol{counter-reset:step;list-style:none}
 li{position:relative;padding-left:54px;counter-increment:step}
@@ -106,3 +106,16 @@ footer{border-top:1px solid var(--line);justify-content:space-between;gap:10px 2
   footer{gap:0 15px}
 }
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+#teklif .area {margin-top:14px;color:#bfbfc7;font-size:15px;line-height:1.6}
+.opening .still {display:block;overflow:hidden}
+@media(prefers-reduced-motion:no-preference) {
+  .quote svg,.more svg,aside a svg {transition:transform .22s ease}
+  :is(.quote,.more,aside a):is(:hover,:focus-visible) svg {transform:translate(3px,-3px)}
+  @keyframes gp-answer {from {opacity:.65;transform:translateY(-5px)}}
+  details[open] p {animation:gp-answer .26s ease-out}
+  @media(hover:hover) and (pointer:fine) {
+    .still img {transition:transform .85s cubic-bezier(.22,.75,.25,1)}
+    .still:hover img {transform:scale(1.04)}
+  }
+}

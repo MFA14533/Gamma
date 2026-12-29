@@ -2,6 +2,7 @@ import { protectPage } from './delivery.mjs';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { transformSync } from 'esbuild';
+import { nearbyProvinces, nearbyList } from '../src/data/services.ts';
 import { stories } from './service-copy.mjs';
 
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -76,7 +77,7 @@ function render(s, all, business, css, quickQuoteUrl) {
         <div class="actions">${quote}<a class="more" href="#surec">Süreci inceleyin <span aria-hidden="true">↓</span></a></div>
       </div>
       <figure>
-        <img src="${image}" width="${width}" height="${height}" alt="${esc(alt)}" fetchpriority="high">
+        <span class="still"><img src="${image}" width="${width}" height="${height}" alt="${esc(alt)}" fetchpriority="high"></span>
         <figcaption><span>${esc(caption)}</span><span aria-hidden="true">GP / ${index}</span></figcaption>
       </figure>
     </div>
@@ -94,7 +95,9 @@ function render(s, all, business, css, quickQuoteUrl) {
     </section>
     <section id="teklif" class="split">
       <div><p class="label">${esc(s.title)}</p><h2>Projenizi konuşalım.</h2></div>
-      <div><p>${esc(page.brief)}</p><div class="actions">${quote}<a class="more" href="${formUrl}">Proje formunu açın ${arrow}</a></div>
+      <div><p>${esc(page.brief)}</p>
+      <p class="area">Elazığ merkezli ekibimiz ${esc(nearbyList)} illerinde de randevuyla çalışıyor.</p>
+      <div class="actions">${quote}<a class="more" href="${formUrl}">Proje formunu açın ${arrow}</a></div>
       <div class="direct"><a href="tel:${business.telephone}">+90 539 323 10 02</a><a href="mailto:${business.email}">${business.email}</a></div></div>
     </section>
   </article>
@@ -107,6 +110,8 @@ function render(s, all, business, css, quickQuoteUrl) {
 export function buildServicePages(home, services, quickQuoteUrl) {
   const schema = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/;
   const business = JSON.parse(home.match(schema)[1]);
+  business.areaServed = ['Elazığ', ...nearbyProvinces].map(name=>({'@type':'AdministrativeArea',name}));
+  business.contactPoint.areaServed = business.areaServed;
   const slugs = services.map(s=>s.slug);
   if (new Set(slugs).size!==services.length || slugs.some(slug=>!/^elazig-[a-z-]+$/.test(slug) || !stories[slug])) {
     throw Error('Every service must have a unique path and matching story.');
@@ -119,9 +124,10 @@ export function buildServicePages(home, services, quickQuoteUrl) {
     fs.writeFileSync('dist/'+service.slug+'/index.html',protectPage(render(service,services,business,cssUrl,quickQuoteUrl)));
   }
   const urls=[business.url,...slugs.map(slug=>business.url+slug+'/')];
-  const sitemap=['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...urls.map(url=>'  <url><loc>'+url+'</loc></url>'),'</urlset>',''].join('\n');
-  fs.writeFileSync('dist/sitemap.xml',sitemap);
+  // Keep lastmod tied to substantive page edits, never to a routine rebuild.
+  const sitemap = fs.readFileSync('dist/sitemap.xml','utf8');
+  const listed = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g),m=>m[1]);
+  if (listed.length!==urls.length || urls.some(url=>!listed.includes(url))) throw Error('Update public/sitemap.xml for the service routes.');
   business.hasOfferCatalog = {
     '@type':'OfferCatalog',name:'Video prodüksiyon hizmetleri',
     itemListElement:services.map(({title,slug})=>{
@@ -129,5 +135,8 @@ export function buildServicePages(home, services, quickQuoteUrl) {
       return {'@type':'Offer',url,itemOffered:{'@type':'Service','@id':url+'#service',name:title,url}};
     })
   };
-  return home.replace(schema,()=>'<script type="application/ld+json">'+json(business)+'</script>');
+  const {'@context':context,...provider} = business;
+  const site = {'@type':'WebSite','@id':business.url+'#website',name:business.name,url:business.url,
+    inLanguage:'tr-TR',publisher:{'@id':business['@id']}};
+  return home.replace(schema,()=>'<script type="application/ld+json">'+json({'@context':context,'@graph':[provider,site]})+'</script>');
 }

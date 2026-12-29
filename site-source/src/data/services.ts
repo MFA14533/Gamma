@@ -1,3 +1,7 @@
+// Service destinations, not branch addresses.
+export const nearbyProvinces = ['Malatya','Bingöl','Tunceli','Diyarbakır','Erzincan'] as const;
+export const nearbyList = nearbyProvinces.slice(0,-1).join(', ')+' ve '+nearbyProvinces[nearbyProvinces.length-1];
+
 export const services = [
   {
     "slug": "elazig-reklam-filmi",
@@ -40,7 +44,7 @@ export const services = [
   {
     "slug": "elazig-sosyal-medya-videosu",
     "title": "Sosyal Medya Videosu",
-    "tag": "REELS VE KISA VİDEO",
+    "tag": "REELS VE DİKEY VİDEO",
     "image": "concept-vertical.webp",
     "text": "İlk saniyede neyin dikkat çekeceğini birlikte belirliyoruz. Instagram Reels, TikTok ve YouTube Shorts için dikey çekimler yapıyor, her videoyu altyazı ve ses tasarımıyla yayına hazırlıyoruz.",
     "items": [

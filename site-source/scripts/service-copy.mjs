@@ -1,10 +1,10 @@
 // These texts and stills are only used while building the six standalone pages.
 export const stories = {
   'elazig-reklam-filmi': {
-    title: 'Elazığ Reklam Filmi ve Ürün Çekimi',
+    title: 'Elazığ Reklam Filmi Çekimi ve Ürün Videosu',
     heading: ['Reklam filmi', 'çekimi.'],
     description: 'Elazığ’da markanız için ürün ve reklam filmi çekimi. Sun Brothers çekiminden bir kareyi inceleyin, senaryo ve çekim planı için teklif alın.',
-    lead: 'Bir ürünün en iyi göründüğü anı buluyoruz. Bazen o an, tabağın masaya gelmesinden çok önce, mutfakta başlıyor.',
+    lead: 'Ürününüzün en iyi göründüğü anı bulup reklam filminin açılışına taşıyoruz. Bir restoran için o an, tabak masaya gelmeden çok önce mutfakta başlayabilir.',
     still: ['sun-waffle', 504, 896, 'Sun Brothers mutfağında muz ve çilek dilimleriyle hazırlanan waffle', 'Sun Brothers · Ürün çekimi'],
     example: ['Son çilek dilimi', 'Sun Brothers çekiminde kamera tezgâh hizasında. Ön plandaki çilekler net, arkadaki el hareket hâlinde. Bu plan, waffle’ın nasıl hazırlandığını ve içinde ne olduğunu tek karede gösteriyor.'],
     process: [
@@ -13,6 +13,7 @@ export const stories = {
       ['Yayın kurgusunu hazırlıyoruz', 'Görüntüyü müzik ve ortam sesiyle kurguluyoruz. Ana film ve kısa sürümler için logo, mesaj ve yönlendirmeyi her kadraja ayrı yerleştiriyoruz.']
     ],
     faq: [
+      ['Şehir dışında reklam filmi çekimi nasıl planlanır?', 'Önce çekim yapılacak mağazanın veya mutfağın kısa bir videosunu ve ürün listesini istiyoruz. Elazığ’dan yola çıkmadan ışık ihtiyacını ve hazırlık süresini hesaplayıp çekim sırasını belirliyoruz.'],
       ['Reklam filmi fiyatı nasıl belirleniyor?', 'Ürün sayısı, mekân, oyuncu ihtiyacı ve çekim günü sayısı bütçeyi etkiler. Seslendirme, müzik lisansı ve farklı sürelerdeki kurguları teklif aşamasında ayrıca netleştiriyoruz.'],
       ['Senaryo hazırlamamız gerekiyor mu?', 'Ürününüzü ve hedeflediğiniz müşteriyi anlatmanız yeterli. Çekimden önce sahnelerin sırasını ve varsa konuşma metnini birlikte gözden geçiriyoruz.'],
       ['Tek çekimden hem yatay hem dikey film çıkar mı?', 'Evet. Çekim öncesinde ekranları belirlersek geniş planda kaybolacak ürün detaylarını telefon ekranı için ayrıca çekebiliriz.']
@@ -21,10 +22,10 @@ export const stories = {
     related: ['elazig-sosyal-medya-videosu','elazig-tanitim-filmi']
   },
   'elazig-tanitim-filmi': {
-    title: 'Elazığ Kurumsal Tanıtım Filmi',
+    title: 'Elazığ Kurumsal Tanıtım Filmi Çekimi',
     heading: ['Kurumsal', 'tanıtım filmi.'],
     description: 'Elazığ’da fabrika, şirket ve kurumlar için tanıtım filmi, ekip röportajları ve kurumsal belgesel çekimi. Çekim ve teslim seçeneklerini inceleyin.',
-    lead: 'Müşteriniz tesisinizi ziyaret etse ona ilk neyi gösterirdiniz? Tanıtım filminin rotasını bu soruyla belirliyoruz.',
+    lead: 'Müşteriniz tesisinizi ziyaret etse ona ilk neyi gösterirdiniz? Fabrika, mağaza ve şirket tanıtım filmlerinde çekim rotasını bu soruyla belirliyoruz.',
     still: ['laboratuvar',1280,720,'Fahrettin Yakuphanoğlu laboratuvarda ölçüm cihazının başında','Fahrettin Yakuphanoğlu · Belgesel'],
     example: ['Bir araştırmacının çalışma masası', 'Fahrettin Yakuphanoğlu belgeselinde laboratuvarı, cihazları kullanırken kendisini izleyerek tanıyoruz. Kurumsal tanıtımlarda da çalışma ortamını, ekibin yaptığı iş üzerinden anlatıyoruz.'],
     process: [
@@ -33,6 +34,7 @@ export const stories = {
       ['Gösterim yerine uyarlıyoruz', 'Fuar ekranında sessiz izlenebilecek başlıklar, satış sunumunda kısa bir giriş, web sitenizde ise röportajların yer aldığı daha uzun bir kurgu hazırlayabiliriz.']
     ],
     faq: [
+      ['Farklı şehirlerdeki tesisleri aynı tanıtım filminde gösterebilir misiniz?', 'Evet. Örneğin Elazığ’daki üretim hattını ve Malatya’daki satış noktasını aynı ürün üzerinden anlatabiliriz. Her iki yerde de aynı ürünü benzer açıdan çekerek üretimden satışa geçişi kurarız.'],
       ['Çekim için üretimi durdurmak gerekir mi?', 'Genellikle çekimi iş akışınıza göre planlayabiliriz. Kısıtlı alanları, yoğun saatleri ve görüntülenmeyecek bölümleri keşif sırasında belirliyoruz.'],
       ['Kurumsal tanıtım filmi fiyatını neler etkiler?', 'Tesis ve çekim günü sayısı, röportajların süresi, hava çekimi, seslendirme ve dil seçenekleri kapsamı belirler. Mekânları ve teslim edilecek sürümleri birlikte listeleyerek teklif hazırlıyoruz.'],
       ['Film ne zaman teslim edilir?', 'Röportaj sayısını ve onay aşamalarını gördükten sonra ilk kurgu ve teslim tarihlerini planlıyoruz. Fuar ya da toplantı tarihiniz varsa takvimi o günden geriye doğru kuruyoruz.']
@@ -53,6 +55,7 @@ export const stories = {
       ['Planları birleştiriyoruz', 'Havadan genel görünümü yerden çekilen detaylarla tamamlayabiliriz. İlan, kurumsal web sitesi veya sosyal medya için uygun kadrajı ve süreyi seçiyoruz.']
     ],
     faq: [
+      ['Şehir dışındaki bir arsa için hangi bilgileri göndermeliyim?', 'Harita bağlantısı, alanın sınırları ve göstermek istediğiniz yollar yeterli. Önce uçuş koşullarını değerlendirir, ardından ışığın geliş yönüne göre çekim saatini öneririz.'],
       ['Hangi drone ile çekim yapıyorsunuz?', 'DJI Mini 5 Pro kullanıyoruz. 1 inç sensörle 4K HDR görüntü alabiliyoruz. Kamerayı dikey konuma çevirerek Reels için kadrajı çekim sırasında kuruyoruz.'],
       ['Drone çekimi ücreti nasıl hesaplanır?', 'Çekim noktalarının birbirine uzaklığı, sahada gereken süre, izin hazırlığı ve istenen kurgu fiyatı etkiler. Birden fazla mülk varsa konumlarını birlikte gönderebilirsiniz.'],
       ['Her konumda çekim yapılabiliyor mu?', 'Önce konuma özel kısıtları ve izin durumunu inceliyoruz. Uçuşa uygun olmayan yerler için yerden geniş açı veya farklı bir bakış noktası önerebiliriz.'],
@@ -63,9 +66,9 @@ export const stories = {
   },
   'elazig-sosyal-medya-videosu': {
     title: 'Elazığ Sosyal Medya Videosu ve Reels Çekimi',
-    heading: ['Sosyal medya', 'videosu.'],
-    description: 'Elazığ’da Instagram Reels, TikTok ve YouTube Shorts için dikey video çekimi, kurgu ve altyazı. Ürün ve mağaza çekimi için teklif alın.',
-    lead: 'Telefon ekranında tek bir ayrıntı hikâyeyi başlatabilir. Yeni koleksiyonunuzu, menünüzü veya mağazanızı kısa videolarla anlatıyoruz.',
+    heading: ['Sosyal medya', 've Reels çekimi.'],
+    description: 'Elazığ ve çevre illerde sosyal medya içerik üretimi. Instagram Reels, TikTok ve YouTube Shorts için ürün çekimi, dikey video kurgu ve altyazı teklifi alın.',
+    lead: 'Yeni koleksiyonunuzu, menünüzü veya mağazanızı Instagram Reels, TikTok ve YouTube Shorts için çekiyoruz. Her videonun ilk karesini telefon ekranında öne çıkacak bir ayrıntıyla kuruyoruz.',
     still: ['vanessa-detay',504,896,'Vanessa mağazasında puantiyeli bluzun manşet ve düğme detayı','Vanessa · Dikey video'],
     example: ['Önce detay, sonra bütün', 'Vanessa çekimindeki bu yakın plan, kumaşın desenini ve manşetin nasıl durduğunu gösteriyor. Ardından daha geniş bir kadraja geçmek, izleyicinin detayı kıyafetin bütünüyle ilişkilendirmesini sağlıyor.'],
     process: [
@@ -74,11 +77,12 @@ export const stories = {
       ['Telefonda kontrol ediyoruz', 'Altyazının okunurluğunu, kapak karesini ve sesi kontrol ediyoruz. Instagram Reels, TikTok ve YouTube Shorts için gereken sürümleri ayrı hazırlıyoruz.']
     ],
     faq: [
+      ['Bir günlük çekimle nasıl bir Reels serisi hazırlayabiliriz?', 'Bir butik için aynı ürünü üç farklı açıdan anlatabiliriz. İlk videoda kumaş ve dikişleri, ikincisinde ürünün hareket ederken nasıl durduğunu, üçüncüsünde iki farklı kombini gösteririz. Ürünleri ve teslim edilecek video sayısını çekimden önce birlikte seçeriz.'],
       ['Bir çekimde kaç Reels hazırlanabilir?', 'Ürün değişimi, mekân sayısı ve her videonun senaryosu belirleyici. Çekimden önce bir içerik listesi çıkararak kaç bağımsız video teslim edeceğimizi netleştiriyoruz.'],
       ['Sosyal medya videosu fiyatı neye bağlı?', 'Video adedi, çekim süresi, model ihtiyacı, konuşma kaydı ve hareketli yazılar bütçeyi etkiler. Aynı mekânda çekilecek videoları bir arada planlayabiliriz.'],
       ['Telefonla çektiğimiz videoları kurgulayabilir misiniz?', 'Evet. Orijinal dosyalardan birkaç örnek paylaşın. Görüntü ve ses kalitesine bakarak hangi planların kullanılabileceğini birlikte seçelim.']
     ],
-    brief: 'Ürünlerinizi, hedeflediğiniz platformu ve kaç video istediğinizi yazın.',
+    brief: 'Çekim yapılacak ilçeyi, ürün sayısını ve hangi platform için kaç video istediğinizi yazın.',
     related: ['elazig-reklam-filmi','elazig-video-kurgu']
   },
   'elazig-video-kurgu': {
@@ -94,6 +98,7 @@ export const stories = {
       ['Sesi ve teslimi hazırlıyoruz', 'Diyalog, ortam sesi ve müzik dengesini kuruyoruz. Gerektiğinde Audition ve FL Studio ile çalışıp başlıkları, altyazıları ve son çıktıları kontrol ediyoruz.']
     ],
     faq: [
+      ['Kurgu için Elazığ’a gelmem gerekiyor mu?', 'Görüntüleri ve örnek aldığınız videoyu bir dosya bağlantısıyla paylaşabilirsiniz. İlk kurguyu izledikten sonra değişmesini istediğiniz sahneleri dakika ve saniye belirterek iletebilirsiniz.'],
       ['Görüntüleri nasıl göndermeliyim?', 'Sıkıştırılmamış orijinal dosyaları, ayrı ses kayıtlarını ve varsa proje dosyanızı klasörler hâlinde paylaşın. İlk değerlendirme için örnek bir sahne ve toplam kayıt süresi yeterli.'],
       ['Video montaj fiyatını ne belirler?', 'Ham görüntü süresi, kamera sayısı, hedef film süresi, ses temizliği, grafikler ve revizyon kapsamı iş yükünü değiştirir. Bir örnek kaydı inceledikten sonra teklif hazırlıyoruz.'],
       ['Sadece renk düzenleme yaptırabilir miyim?', 'Evet. Kurgunuz bittiyse bir referans video ve proje bilgilerini paylaşın. Orijinal kayıtlara nasıl ulaşacağımızı ve kurgu aktarım biçimini birlikte belirleyelim.']
@@ -114,6 +119,7 @@ export const stories = {
       ['Görüntüyle sesi buluşturuyoruz', 'Kurguya göre müzik, ses ve grafik ihtiyacını belirliyoruz. Gerektiğinde After Effects ve Blender ile başlıklar, animasyonlar veya üç boyutlu sahneler hazırlıyoruz.']
     ],
     faq: [
+      ['Çekimler birden fazla ildeyse nasıl ilerliyoruz?', 'Röportaj yapılacak kişilerin uygun olduğu saatleri ve mekânlar arasındaki yol sürelerini aynı takvimde topluyoruz. Birbirine yakın çekimleri aynı güne alıp hangi sahneler için ayrı bir gün gerektiğini belirliyoruz.'],
       ['Sadece bir fikrim var, nereden başlayabiliriz?', 'Konuyu, kimlerin izlemesini istediğinizi ve elinizdeki malzemeyi paylaşın. İlk görüşmede anlatıyı taşıyacak kişileri ve olası sahneleri birlikte belirleyebiliriz.'],
       ['Prodüksiyon bütçesi nasıl hazırlanır?', 'Araştırma, çekim günü, ekip ve ekipman, arşiv kullanımı, özgün ses ve animasyon ihtiyaçlarını ayrı ayrı değerlendiriyoruz. Önceliklerinize göre çekim planını sadeleştirebiliriz.'],
       ['Bir etkinlikten sahne arkası filmi de çıkar mı?', 'Hazırlık ve prova saatlerini önceden bilirsek sahne arkasını ayrıca planlayabiliriz. Ana gösteri ile eşzamanlı çekim gerekiyorsa kamera ve ekip ihtiyacını programa göre belirliyoruz.']

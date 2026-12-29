@@ -1106,7 +1106,7 @@ html:has(#production.cinema) :is(.floating-contact,#root>.motion-control):not(:f
   .film-footer,.follow-stage {margin-top:10px}
   .film-footer .text-link,.follow-stage .text-link {margin-right:46px}
   .service-list .service-body {padding:16px 0 25px;gap:14px}
-  .service-list summary {position:relative;min-height:94px;isolation:isolate;transition:padding .23s ease}
+  .service-list summary {position:relative;min-height:94px;isolation:isolate}
   .service-picture {inset:0;mask-image:linear-gradient(90deg,transparent,#0009 35%,#000)}
   .service-picture:after {background:linear-gradient(90deg,#08090be0,#08090b24),linear-gradient(0deg,#060708cc,transparent 90%)}
   .service-list details[open] summary {padding:56px 8px 22px}
@@ -1156,4 +1156,53 @@ html:has(#production.cinema) :is(.floating-contact,#root>.motion-control):not(:f
 @media(max-width:760px) {
   /* The manufacturer's square photo includes a wide transparent border. */
   .equipment.linear .scene-2 .equipment-object {transform:scale(1.42)!important}
+}
+
+
+/* Keep the most requested services reachable without opening the accordion. */
+.service-guide {width:min(100%,360px);flex-shrink:0}
+.service-guide p {color:#bcbec6;margin:0 0 9px;font-size:14px;line-height:1.5}
+.service-guide a {display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:45px;
+  color:#f4f2ee;font:500 15px/1.4 Inter,Arial,sans-serif;border-bottom:1px solid var(--line)}
+.service-guide a svg {color:#f87366;flex:none}
+.service-guide a:is(:focus-visible,:hover) {color:#ff988e}
+@media(prefers-reduced-motion:no-preference) {
+  .service-guide a svg {transition:transform .22s ease}
+  .service-guide a:is(:focus-visible,:hover) svg {transform:translate(2px,-2px)}
+}
+@media(max-width:1000px) {.service-guide {width:min(100%,290px)}}
+@media(max-width:760px) {.service-guide {width:100%;margin-top:26px}.service-guide a:last-child {border:0}}
+.contact .location small {display:block;max-width:46ch;margin-top:5px;color:#aeb0ba;font:inherit;font-size:13px}
+.service-list .service-actions .text-link {white-space:normal;line-height:1.4;text-align:left}
+.service-list .service-actions svg {flex:none}
+
+/* The images travel inside clipped frames, independently of hover zoom.
+   Text and video playback never depend on animation support. */
+@media(prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline:view()) and (animation-range:entry 0% exit 100%) {
+    @keyframes gp-dolly {
+      from {scale:1.085;translate:0 2%}
+      to {scale:1.015;translate:0 0}
+    }
+    @keyframes gp-camera-depart {
+      from {scale:1;translate:0 0}
+      to {scale:1.05;translate:0 -4%}
+    }
+    @keyframes gp-iris {from {rotate:-36deg} to {rotate:54deg}}
+    html[data-motion=on] :is(.film-poster,.process-card>img) {
+      animation:gp-dolly auto linear both;
+      animation-timeline:view();
+      animation-range:entry 0% exit 100%
+    }
+    html[data-motion=on] .hero-equipment {
+      animation:gp-camera-depart auto linear both;
+      animation-timeline:view();
+      animation-range:exit 0% exit 100%
+    }
+    html[data-motion=on] .ribbon i {
+      animation:gp-iris auto linear both;
+      animation-timeline:view();
+      animation-range:entry 0% exit 100%
+    }
+  }
 }
