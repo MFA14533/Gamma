@@ -135,7 +135,7 @@ function LensFrame({phase,animate}:{phase:ClipPhase;animate:boolean}){
    <div className="lens-crop">
      <img src="/media/sirui-kadraj.webp" width="1296" height="540" loading="lazy" decoding="async"
        alt="Musikinin Zirvesinde belgeselinin ud kaydında Naci Sönmez"/>
-     {phase!=='idle'&&<video ref={ref} className={shown&&open?'is-playing':''} width="1296" height="540"
+     {phase!=='idle'&&<video ref={ref} className={shown?'is-playing':''} width="1296" height="540"
        muted loop playsInline preload="none" disablePictureInPicture aria-hidden="true"
        onPlaying={()=>{setPlaying(true);setShown(true)}}
        onPause={()=>setPlaying(false)}
@@ -160,6 +160,7 @@ function lensBounds(sticky:HTMLElement,optic:HTMLElement,film:HTMLElement){
  const stage=sticky.getBoundingClientRect(),box=optic.getBoundingClientRect();
  return {
    width:film.clientWidth,height:film.clientHeight,
+   slotHeight:getComputedStyle(optic).getPropertyValue('--stack-film').trim()==='1'?box.height:0,
    startX:box.left+box.width/2,
    startY:box.top-stage.top+box.height/2+(parseFloat(getComputedStyle(sticky).top)||0),
    size:Math.min(box.width,box.height*2.15,1100)
@@ -173,7 +174,7 @@ function paintFrame(film:HTMLElement,bounds:ReturnType<typeof lensBounds>,time:n
  const px=(n:number)=>n.toFixed(2)+'px';
  film.style.setProperty('--mask',((1-w/imageW)*50).toFixed(3)+'%');
  film.style.setProperty('--film-transform','translate3d('+px(imageX)+','+px(top)+',0) scale('+(imageW/width).toFixed(6)+')');
- film.style.setProperty('--credit',ease((time-.43)/.13).toFixed(4));
+ film.style.setProperty('--credit',ease((time-.4)/.15).toFixed(4));
 }
 
 const postTools=[
@@ -299,10 +300,25 @@ export default function Equipment(){
    };
    node.style.setProperty('--scene-steps',String(steps));
    let frame=0,last=-1,previous=-1,visible=false,start=0,travel=1;
-   const update=()=>{
+   let lastPaint=0,stacked=false;
+   const update=(now:number)=>{
      frame=0;
      if(!visible||document.hidden)return;
-     const progress=Math.max(0,Math.min(1,(scrollY-start)/travel));
+     const target=clampUnit((scrollY-start)/travel);
+     let progress=target;
+     // Absorb small wheel/touch steps only during the lens sequence. No extra
+     // frames at rest, after a resize, for long jumps or with motion disabled.
+     const step=target*steps;
+     const delta=target-previous;
+     const holding=step>lensIndex+.56*lensHold&&step<lensIndex+lensHold+.1
+       &&previous*steps>lensIndex+.56*lensHold&&previous*steps<lensIndex+lensHold+.1;
+     if(animate&&!holding&&previous>=0&&step>lensIndex-.65&&step<lensIndex+lensHold+.65
+         &&Math.abs(delta)*steps<1.8&&Math.abs(delta)*travel>.35){
+       const dt=lastPaint?Math.min(48,Math.max(1,now-lastPaint)):16;
+       progress=target-delta*Math.exp(-dt/48);
+       lastPaint=now;
+       frame=requestAnimationFrame(update);
+     }else lastPaint=0;
      if(previous===progress)return;
      previous=progress;
      const position=progress*steps;
@@ -315,12 +331,12 @@ export default function Equipment(){
      const filmTime=animate?time:Number(open);
      const exit=animate?ease((raw-lensIndex-.1)/.43):Number(stage>lensIndex);
      // Tall viewports have room for the existing header and navigation.
-     const compactFilm=bounds.height<640||bounds.width>bounds.height*.76;
-     node.classList.toggle('cinema',compactFilm&&onLens&&filmTime>=.45&&exit<.55);
-     changeClip(!onLens||filmTime<.12||exit>=.1?'idle':filmTime>=.55?'open':'near');
+     const compactFilm=!stacked&&(bounds.height<640||bounds.width>bounds.height*.76);
+     node.classList.toggle('cinema',compactFilm&&onLens&&filmTime>=.27&&exit<.82);
+     changeClip(!onLens||filmTime<.08||exit>=.99?'idle':filmTime>=.55?'open':'near');
      // The mobile chapter rail changes edges only while it is transparent.
      if(compactFilm&&compact.matches&&onLens&&animate){
-       const rail=Math.min(ease(Math.abs(filmTime-.45)/.09),ease(Math.abs(exit-.55)/.38));
+       const rail=Math.min(ease(Math.abs(filmTime-.27)/.09),ease(Math.abs(exit-.82)/.18));
        footer.style.setProperty('--rail-alpha',rail.toFixed(3));
      }else if(footer.style.getPropertyValue('--rail-alpha')){
        footer.style.removeProperty('--rail-alpha');
@@ -332,7 +348,7 @@ export default function Equipment(){
          previousTime=frameTime;
          const reveal=ease((filmTime-.08)/.18);
          lens.style.setProperty('--reveal',reveal.toFixed(4));
-         lens.style.setProperty('--room',(1-ease((filmTime-.24)/.14)).toFixed(4));
+         lens.style.setProperty('--room',stacked?'1':(1-ease((filmTime-.24)/.14)).toFixed(4));
          optic.style.setProperty('--glint',animate?(ease((time+.02)/.15)*(1-ease((time-.13)/.1))).toFixed(3):'0');
          if(reveal>0)paintFrame(film,bounds,frameTime);
        }
@@ -371,6 +387,9 @@ export default function Equipment(){
      ({start,travel}=track(node,sticky));
      bounds=lensBounds(sticky,optic,film);
      const full=lensGeometry(bounds,1);
+     stacked=full.layout!=='screen';
+     film.dataset.layout=full.layout;
+     film.style.setProperty('--frame-center',(full.top+full.h/2).toFixed(2)+'px');
      film.style.setProperty('--frame-width',full.w.toFixed(2)+'px');
      film.style.setProperty('--frame-height',full.h.toFixed(2)+'px');
      previousTime=-1;

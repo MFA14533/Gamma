@@ -719,7 +719,7 @@ html:has(.equipment-sheet[open]) {overflow:hidden;scrollbar-gutter:stable}
 .lens-crop video {opacity:0;transition:opacity .16s ease}
 .lens-crop video.is-playing {opacity:1}
 .lens-frame figcaption {
-  position:absolute;left:50%;top:50%;width:var(--frame-width,100%);height:var(--frame-height,100%);
+  position:absolute;left:50%;top:var(--frame-center,50%);width:var(--frame-width,100%);height:var(--frame-height,100%);
   transform:translate3d(-50%,-50%,0);opacity:var(--credit,0);color:#f5f3ef
 }
 .lens-ratio,.lens-credit small {
@@ -750,7 +750,58 @@ html:has(.equipment-sheet[open]) {overflow:hidden;scrollbar-gutter:stable}
 .lens-play:hover {border-color:#ff8375;color:#ff9a8c}
 .equipment:not(.linear) .scene-lens .equipment-copy,
 .equipment:not(.linear) .scene-lens .equipment-name {opacity:calc(var(--room) * var(--copy-alpha,1))}
-.scene-lens .object-orbit {opacity:var(--room)}
+.scene-lens .object-orbit {opacity:calc(1 - var(--reveal))}
+@media(max-width:520px) and (min-height:516px) and (max-height:610px) {
+  #production:not(.linear) .scene-lens {--copy-space:136px}
+  #production:not(.linear) .scene-lens .equipment-copy {padding-top:8px}
+  #production:not(.linear) .scene-lens .scene-label {font-size:10px;margin-bottom:6px}
+  #production:not(.linear) .scene-lens .equipment-copy h2 {font-size:clamp(30px,9.9vw,35px)}
+  #production:not(.linear) .scene-lens .scene-description {margin-top:6px;font-size:13px;line-height:1.35}
+}
+/* A portrait tablet still uses the full equipment toolbar. Reserve a row
+   for the SIRUI story above the chapter selector, as on a phone. */
+@media(min-width:761px) and (min-height:960px) and (max-aspect-ratio:5/6) {
+  .equipment:not(.linear) .scene-lens {
+    grid-template: minmax(0,1fr) 176px / minmax(0,1fr);padding-block:104px max(162px,15svh)
+  }
+  .equipment:not(.linear) .scene-lens .equipment-visual {grid-area:1/1;min-height:0}
+  .equipment:not(.linear) .scene-lens .lens-view {bottom:0}
+  .equipment:not(.linear) .scene-lens .equipment-name {display:none}
+  .equipment:not(.linear) .scene-lens .equipment-copy {grid-area:2/1;align-self:start;max-width:none}
+  .scene-lens .scene-label {display:flex;justify-content:space-between;margin-bottom:10px}
+  .scene-lens .compact-model {display:block;color:#b4b9c5;letter-spacing:0}
+  .equipment:not(.linear) .scene-lens .equipment-copy h2 {font-size:clamp(44px,5.6vw,58px)}
+  .scene-lens .equipment-copy h2 br {display:none}
+  .scene-lens .equipment-copy h2 em {margin-left:.2em}
+  .scene-lens .scene-description {max-width:61ch;margin:12px 0;line-height:1.48;text-wrap:balance}
+  .scene-lens .scene-spec {border:0;padding:0}
+}
+/* Keep the picture in the single-column lens slot. Anchor the titles and
+   controls to the copy inset even as the frame extends a little past it. */
+@media(max-width:760px) and (min-height:651px),(max-width:520px) and (min-height:516px),
+      (min-width:761px) and (min-height:960px) and (max-aspect-ratio:5/6) {
+  .equipment:not(.linear) .scene-lens .lens-view {--stack-film:1}
+  .lens-frame:is([data-layout=stack],[data-layout=tight])::before {
+    content:'';position:absolute;inset:0;opacity:var(--credit,0);
+    background:radial-gradient(ellipse 78% calc(var(--frame-height) * 1.45) at 46% var(--frame-center),
+      #a4583085, #7637153b 50%, transparent 92%)
+  }
+  .lens-frame:is([data-layout=stack],[data-layout=tight]) figcaption {width:88%}
+  .lens-frame[data-layout=stack] .lens-credit {
+    bottom:calc(100% + 13px);font-size:clamp(28px,min(9vw,4.4svh),40px)
+  }
+  .lens-frame[data-layout=stack] .lens-ratio {min-height:58px}
+  .lens-frame[data-layout=stack] .lens-play {top:calc(100% + 7px)}
+  .lens-frame[data-layout=tight] .lens-credit {
+    bottom:auto;top:calc(100% + 8px);font-size:clamp(21px,5.8vw,26px);
+    transform:translate3d(0,calc(5px - 5px * var(--credit,0)),0)
+  }
+  .lens-frame[data-layout=tight] .lens-credit small {display:none}
+  .lens-frame[data-layout=tight] .lens-ratio {
+    top:calc(100% + 36px);min-height:16px;font-size:clamp(9px,2.6vw,11px);gap:8px
+  }
+  .lens-frame[data-layout=tight] .lens-play {top:calc(100% + 7px)}
+}
 /* While the widescreen clip is on stage leave its controls available, without
    changing header geometry or the scroll position underneath an open dialog. */
 .equipment.cinema .scene-preview {background:#08090cba;border-color:#ffffff57}
@@ -764,6 +815,10 @@ html:has(#production.cinema) :is(.floating-contact,#root>.motion-control):not(:f
 }
 @media(prefers-reduced-motion:no-preference) {
   header,.equipment :is(.equipment-note,.scene-counter,.scene-heading .eyebrow,.services-shortcut) {transition:opacity .22s ease}
+  html:has(#production.cinema) header,
+  .equipment.cinema :is(.equipment-note,.scene-counter,.scene-heading .eyebrow,.services-shortcut) {
+    transition-duration:.08s
+  }
   .equipment .scene-heading>.scene-actions {transition:translate .3s ease}
   .scene-lens.stage-on .lens-crop {will-change:transform}
 }

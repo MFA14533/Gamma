@@ -174,6 +174,32 @@ test('the lens opens to a contained 2.40:1 film on phones, tablets and desktops'
   }
 });
 
+test('portrait SIRUI captions and play control fit above the lens story', () => {
+  for (const [width,height,slotHeight,layout] of [
+    [320,516,134,'screen'], [320,568,186,'tight'], [360,640,228,'tight'], [375,667,248,'tight'],
+    [390,844,354,'stack'], [430,932,418,'stack'], [720,1024,499,'stack'],
+    [768,1024,504,'stack'], [1024,1366,803,'stack']
+  ]) {
+    const slotTop = width>760 ? 182 : 72 + Math.max(38, height*.056) + 40;
+    const startY = slotTop + slotHeight/2;
+    const bounds = {width,height,startX:width/2,startY,size:width*.88,slotHeight};
+    const wide = lensGeometry(bounds,1);
+    assert.equal(wide.layout,layout);
+    assert(Math.abs(wide.w / wide.h - 2.4) < .001);
+    if (layout === 'screen') continue;
+    assert(wide.top >= slotTop + (layout==='stack'?72:0));
+    assert(wide.top + wide.h + 56 <= slotTop + slotHeight);
+    const settled = lensGeometry(bounds,.55);
+    assert.deepEqual(wide,settled);
+    let last = lensGeometry(bounds,.22);
+    for (let i=23; i<=55; i++) {
+      const frame = lensGeometry(bounds,i/100);
+      assert(frame.w >= last.w && Math.abs(frame.top-last.top)<4);
+      last = frame;
+    }
+  }
+});
+
 test('the aerial scene sits between the gimbal and post, with a lightweight local image', () => {
   assert(scenes[4][2].includes('DJI RS 4 Pro'));
   assert(scenes[5][2].includes('DJI Mini 5 Pro'));
