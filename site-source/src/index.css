@@ -3,49 +3,49 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url(/fonts/font-0.woff2?v=tr1) format('woff2'), url(/fonts/font-0.ttf) format('truetype');
+  src: url(/fonts/font-0.woff2?v=tr2) format('woff2'), url(/fonts/font-0.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Barlow Condensed';
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url(/fonts/font-1.woff2?v=tr1) format('woff2'), url(/fonts/font-1.ttf) format('truetype');
+  src: url(/fonts/font-1.woff2?v=tr2) format('woff2'), url(/fonts/font-1.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Barlow Condensed';
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url(/fonts/font-2.woff2?v=tr1) format('woff2'), url(/fonts/font-2.ttf) format('truetype');
+  src: url(/fonts/font-2.woff2?v=tr2) format('woff2'), url(/fonts/font-2.ttf) format('truetype');
 }
 @font-face {
   font-family: 'IBM Plex Mono';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url(/fonts/font-3.woff2?v=tr1) format('woff2'), url(/fonts/font-3.ttf) format('truetype');
+  src: url(/fonts/font-3.woff2?v=tr2) format('woff2'), url(/fonts/font-3.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Inter';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url(/fonts/font-4.woff2?v=tr1) format('woff2'), url(/fonts/font-4.ttf) format('truetype');
+  src: url(/fonts/font-4.woff2?v=tr2) format('woff2'), url(/fonts/font-4.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Inter';
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url(/fonts/font-5.woff2?v=tr1) format('woff2'), url(/fonts/font-5.ttf) format('truetype');
+  src: url(/fonts/font-5.woff2?v=tr2) format('woff2'), url(/fonts/font-5.ttf) format('truetype');
 }
 @font-face {
   font-family: 'Inter';
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url(/fonts/font-6.woff2?v=tr1) format('woff2'), url(/fonts/font-6.ttf) format('truetype');
+  src: url(/fonts/font-6.woff2?v=tr2) format('woff2'), url(/fonts/font-6.ttf) format('truetype');
 }
 
 
@@ -191,6 +191,7 @@ html[data-motion=off]{scroll-behavior:auto}html[data-motion=off] *,html[data-mot
 .work-link svg,.brief-link svg {color:#f5786d}
 .brief-link {margin:10px 0 0 20px}
 .brief-link:hover,.work-link:hover,.services-shortcut:hover {text-decoration:underline;text-underline-offset:5px}
+html:not([data-motion]) {scroll-behavior:auto}
 #project-form:focus-visible {outline:2px solid #f3867a;outline-offset:4px}
 #message-help {display:block;color:#b4b4bc;margin-top:8px;font-size:13px}
 .contact-links {margin-top:22px}

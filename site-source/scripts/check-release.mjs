@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
-import { buildInquiryUrl, quickQuoteUrl } from '../src/data/inquiry.ts';
+import { buildInquiryUrl, quickQuoteUrl, projectHint } from '../src/data/inquiry.ts';
 import { services, nearbyProvinces } from '../src/data/services.ts';
 import { clients, films } from '../src/data/portfolio.ts';
 import { lensGeometry } from '../src/components/lensFrame.ts';
@@ -121,6 +121,34 @@ test('contact waits for hydration and WhatsApp keeps Turkish text in a single me
     const body = new URL(buildInquiryUrl(data,service.title)).searchParams.get('text');
     assert(body.includes('Adım: Örnek İsim\n'));
     assert(body.endsWith(data.get('message')));
+  }
+});
+
+test('each service provides a matching quote, a direct call and specific project guidance', () => {
+  const hints = new Set();
+  for (const {slug,title} of services) {
+    const page = pages.get(base+slug+'/');
+    const quote = quickQuoteUrl(title);
+    const message = new URL(quote).searchParams.get('text');
+    assert.equal(page.split('href="'+quote+'"').length-1,2);
+    assert(message.startsWith('Merhaba Gamma Productions, '+title+' için teklif almak istiyorum.'));
+    assert(message.endsWith('?') && !message.includes('undefined'));
+    assert.match(page, /class="more call" href="tel:\+905393231002"/);
+    assert(page.includes('href="#surec"'));
+    assert(projectHint(title)!==projectHint(''));
+    hints.add(projectHint(title));
+  }
+  assert.equal(hints.size,services.length);
+  assert(!read('assets/service.css').includes('object-fit:cover'));
+  assert(!new URL(quickQuoteUrl('')).searchParams.get('text').includes('undefined'));
+});
+
+test('all preloaded font URLs match the delivered font faces', () => {
+  for (const [url,html] of pages) {
+    const css=read(url===base?'assets/style.css':'assets/service.css');
+    const fonts=[...html.matchAll(/href="(\/fonts\/font-\d+\.woff2\?v=[a-z0-9]+)"/g)];
+    assert.equal(fonts.length,2);
+    for (const [,file] of fonts) assert(css.includes(file));
   }
 });
 

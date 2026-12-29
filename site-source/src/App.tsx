@@ -1,7 +1,7 @@
 import CameraImage from './components/CameraImage.tsx';
 
 import { services, nearbyList } from './data/services.ts';
-import { buildInquiryUrl, quickQuoteUrl } from './data/inquiry.ts';
+import { buildInquiryUrl, quickQuoteUrl, projectHint } from './data/inquiry.ts';
 import TeamProfiles from './components/TeamProfiles.tsx';
 import Portfolio from './components/Portfolio.tsx';
 import ProcessGallery from './components/ProcessGallery.tsx';
@@ -23,6 +23,32 @@ export default function App(){
    const selected=services.find(item=>item.slug===slug);
    if(selected)setService(selected.title);
  },[]);
+
+ // On direct service links the header, type and sticky scene heights can
+ // settle after native fragment navigation. Align once, never during input.
+ useEffect(()=>{
+   const hash=window.location.hash;
+   if(!ready||(hash!=='#project-form'&&hash!=='#contact'))return;
+   const nav=performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming|undefined;
+   if(nav&&nav.type!=='navigate')return;
+   const controller=new AbortController();
+   const cancel=()=>controller.abort();
+   for(const event of ['pointerdown','wheel','touchstart','keydown','hashchange','pagehide']){
+     window.addEventListener(event,cancel,{passive:true,signal:controller.signal});
+   }
+   let frame=0;
+   const align=()=>{
+     if(controller.signal.aborted)return;
+     frame=requestAnimationFrame(()=>{
+       if(!controller.signal.aborted&&window.location.hash===hash){
+         document.getElementById(hash.slice(1))?.scrollIntoView({behavior:'instant',block:'start'});
+       }
+       cancel();
+     });
+   };
+   void document.fonts.ready.then(align);
+   return ()=>{cancel();cancelAnimationFrame(frame)};
+ },[ready]);
 
  const {off,toggleMotion}=useSiteMotion();
  const motionLabel=off?'Hareketleri aç':'Hareketleri azalt';
@@ -90,7 +116,7 @@ export default function App(){
      if(y<78||y>innerHeight-180)panel.scrollIntoView({block:'start'});
    });
  }}><summary><picture className="service-picture" aria-hidden="true">{'preview' in s&&<source media="(max-width: 1260px), (max-width: 1400px) and (max-resolution: 1.25dppx)" srcSet={'/images/'+s.preview}/>}<img src={'/images/'+s.image} alt="" loading="lazy" decoding="async" fetchPriority="low"/></picture><span className="number">0{i+1}</span><h3>{s.title}</h3><span className="service-tag">{s.tag}</span><Plus className="plus" size={24}/></summary><div className="service-body"><p>{s.text}</p><div><p className="service-items">{s.items.join(' · ')}</p><div className="service-actions">
-        <a className="text-link" href={'/'+s.slug+'/'} aria-label={s.title+' hizmetini inceleyin'}>{s.title} detayları <ArrowUpRight size={18}/></a>
+        <a className="text-link" href={'/'+s.slug+'/'}>{s.title} detayları <ArrowUpRight size={18}/></a>
         <button className="text-link" onClick={()=>pick(s.title)}>Bu hizmet için teklif alın <ArrowUpRight size={19}/></button>
       </div></div></div></details>)}</div>
    <div className="follow-stage"><a href="#process" className="text-link">Yapım sürecini keşfedin <ArrowDown size={17}/></a></div>
@@ -103,7 +129,7 @@ export default function App(){
  </div><form id="project-form" method="post" tabIndex={-1} aria-label="Proje detayları" onSubmit={submit} onChange={e=>{
    setFormState(state=>state==='prepared'?'ready':state);
    if(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)e.target.setCustomValidity('');
- }}><fieldset disabled={!ready} className="project-fields"><div className="form-row"><label>Ad soyad <span>*</span><input required name="name" autoComplete="name" placeholder="Adınız ve soyadınız" maxLength={100}/></label><label>Şirket<input name="company" autoComplete="organization" placeholder="Markanız / şirketiniz" maxLength={100}/></label></div><label>E-posta (isteğe bağlı)<input type="email" name="email" autoComplete="email" placeholder="siz@sirketiniz.com" maxLength={150}/></label><label>Nasıl yardımcı olabiliriz?<select value={service} onChange={e=>{setService(e.target.value)}} name="service"><option value="">Henüz karar vermedim</option>{services.map(s=><option key={s.title}>{s.title}</option>)}</select></label><label>Projenizi anlatın <span>*</span><textarea required name="message" rows={4} minLength={10} aria-describedby="message-help" maxLength={2500} placeholder="Aklınızdaki fikir, çekim yeri ve hedeflediğiniz tarih…"/><small id="message-help">En az 10 karakter</small></label><button type="submit" className="button red">WhatsApp’ta teklif iste <MessageCircle size={20}/></button></fieldset><p className="form-note">Butona bastığınızda bilgileriniz mesaj taslağı olarak WhatsApp’a aktarılır. Mesajı kontrol edip siz gönderirsiniz.</p>{formState==='embedded'?<p className="form-alternative">Proje bilgilerinizi girmek için <a href="https://gammaproductions.net/#project-form" target="_blank" rel="noopener noreferrer">formu Gamma Productions sitesinde açın</a>.</p>:<p className="form-alternative">Form açılmıyorsa <a href={quickQuoteUrl(service)} target="_blank" rel="noopener noreferrer">WhatsApp’tan doğrudan yazın</a>.</p>}{formState==='prepared'&&<p role="status" className="form-status">Mesajınız hazırlandı. Açılan WhatsApp penceresinde kontrol edip gönderebilirsiniz. Pencere açılmadıysa <button type="submit" id="retry-inquiry">bu sekmede yeniden açın</button>.</p>}</form></div></section>
+ }}><fieldset disabled={!ready} className="project-fields"><div className="form-row"><label>Ad soyad <span>*</span><input required name="name" autoComplete="name" placeholder="Adınız ve soyadınız" maxLength={100}/></label><label>Şirket<input name="company" autoComplete="organization" placeholder="Markanız / şirketiniz" maxLength={100}/></label></div><label>E-posta (isteğe bağlı)<input type="email" name="email" autoComplete="email" placeholder="siz@sirketiniz.com" maxLength={150}/></label><label>Nasıl yardımcı olabiliriz?<select value={service} onChange={e=>{setService(e.target.value)}} name="service"><option value="">Henüz karar vermedim</option>{services.map(s=><option key={s.title}>{s.title}</option>)}</select></label><label>Projenizi anlatın <span>*</span><textarea required name="message" rows={4} minLength={10} aria-describedby="message-help" maxLength={2500} placeholder={projectHint(service)}/><small id="message-help">En az 10 karakter</small></label><button type="submit" className="button red">WhatsApp’ta teklif iste <MessageCircle size={20}/></button></fieldset><p className="form-note">Butona bastığınızda bilgileriniz mesaj taslağı olarak WhatsApp’a aktarılır. Mesajı kontrol edip siz gönderirsiniz.</p>{formState==='embedded'?<p className="form-alternative">Proje bilgilerinizi girmek için <a href="https://gammaproductions.net/#project-form" target="_blank" rel="noopener noreferrer">formu Gamma Productions sitesinde açın</a>.</p>:<p className="form-alternative">Form açılmıyorsa <a href={quickQuoteUrl(service)} target="_blank" rel="noopener noreferrer">WhatsApp’tan doğrudan yazın</a>.</p>}{formState==='prepared'&&<p role="status" className="form-status">Mesajınız hazırlandı. Açılan WhatsApp penceresinde kontrol edip gönderebilirsiniz. Pencere açılmadıysa <button type="submit" id="retry-inquiry">bu sekmede yeniden açın</button>.</p>}</form></div></section>
  </main><footer><a className="footer-word" href="#home">GAMMA<span>↗</span></a><div className="footer-bottom"><span>© 2026 Gamma Productions</span><span>Sinematografi & Video Prodüksiyon · Elazığ</span><a href="#home">Başa dön ↑</a></div></footer><a className="floating-contact" href="#contact" onClick={()=>setMenu(false)} aria-label="Hikâyenizi birlikte çekelim"><MessageCircle size={22}/><span>Hikâyenizi birlikte çekelim</span></a>
 </>;
 }

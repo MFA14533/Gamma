@@ -1,7 +1,7 @@
-@font-face{font-family:Barlow;src:url(/fonts/font-1.woff2?v=tr1) format("woff2");font-weight:600;font-display:swap}
-@font-face{font-family:Inter;src:url(/fonts/font-4.woff2?v=tr1) format("woff2");font-display:swap}
-@font-face{font-family:Inter;src:url(/fonts/font-6.woff2?v=tr1) format("woff2");font-weight:600;font-display:swap}
-@font-face{font-family:Mono;src:url(/fonts/font-3.woff2?v=tr1) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;src:url(/fonts/font-1.woff2?v=tr2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Inter;src:url(/fonts/font-4.woff2?v=tr2) format("woff2");font-display:swap}
+@font-face{font-family:Inter;src:url(/fonts/font-6.woff2?v=tr2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Mono;src:url(/fonts/font-3.woff2?v=tr2) format("woff2");font-display:swap}
 *{box-sizing:border-box}
 :root{background:#0c0c0d;color:#f2f1ed;--line:#ffffff20;--muted:#bcbcc3;--accent:#f57368;scroll-padding-top:94px;color-scheme:dark}
 body{font:400 16px/1.72 Inter,Arial,sans-serif;margin:0}
@@ -44,9 +44,17 @@ p{color:var(--muted);max-width:60ch}
 .quote{background:#cb342b;color:white;padding:16px 21px;gap:25px;font-weight:600;transition:background-color .2s}
 .quote:hover{background:#b22d25;color:white}
 .more span{font-size:20px}
-figure img{width:100%;object-fit:cover;aspect-ratio:1.5;background:#171719}
-.portrait figure{max-width:450px;width:100%;justify-self:end}
-.portrait figure img{aspect-ratio:4/5;object-position:50% 52%}
+figure img{width:100%;height:auto;background:#171719}
+.portrait figure{width:100%;max-width:360px;max-width:clamp(255px,39svh,414px);justify-self:center}
+.scene-links{display:flex;flex-wrap:wrap;gap:0 24px}
+.opening .call{gap:9px;font-weight:600;white-space:nowrap}
+.opening .intro{min-width:0}
+.still{position:relative}
+.still:after{content:"";pointer-events:none;position:absolute;inset:0;box-shadow:inset 0 0 0 1px #ffffff1f}
+@media(prefers-reduced-motion:no-preference){
+  .still:after{transition:box-shadow .32s ease}
+  .still:hover:after{box-shadow:inset 0 0 0 1px #f57368a6}
+}
 figcaption{justify-content:space-between;gap:10px;color:#b3b3ba;margin-top:12px;font-size:12px}
 figcaption span+span{white-space:nowrap;color:#9e9ea7}
 .split{grid-template-columns:37% minmax(0,1fr);align-items:start;border-top:1px solid var(--line);padding:clamp(52px,6vw,94px) 0}
@@ -77,7 +85,6 @@ footer{border-top:1px solid var(--line);justify-content:space-between;gap:10px 2
   .quote{padding:14px 16px;gap:16px}
   .split{grid-template-columns:32% minmax(0,1fr)}
   header nav{gap:17px}
-  figure img{aspect-ratio:1.12}
 }
 @media(max-width:760px){
   :root{scroll-padding-top:72px}
@@ -95,9 +102,11 @@ footer{border-top:1px solid var(--line);justify-content:space-between;gap:10px 2
   .lead{margin-top:18px}
   .actions{margin-top:19px;gap:4px 16px}
   .quote,.more{font-size:13px;gap:9px}
-  .portrait figure{max-width:none}
-  .portrait figure img{aspect-ratio:1.23;object-position:50% 55%}
-  figure img{aspect-ratio:16/9}
+  .opening .actions{column-gap:clamp(10px,3.8vw,22px)}
+  .opening .call{gap:6px}
+  .opening .actions .quote{padding-inline:12px;gap:7px}
+  .portrait figure{max-width:clamp(242px,40svh,380px)}
+  .scene-links{gap:0 18px}
   figcaption{font-size:11px}
   li{padding-left:35px}
   .split{padding:38px 0}
@@ -114,8 +123,8 @@ footer{border-top:1px solid var(--line);justify-content:space-between;gap:10px 2
   :is(.quote,.more,aside a):is(:hover,:focus-visible) svg {transform:translate(3px,-3px)}
   @keyframes gp-answer {from {opacity:.65;transform:translateY(-5px)}}
   details[open] p {animation:gp-answer .26s ease-out}
-  @media(hover:hover) and (pointer:fine) {
-    .still img {transition:transform .85s cubic-bezier(.22,.75,.25,1)}
-    .still:hover img {transform:scale(1.04)}
+  @supports (animation-timeline:view()) and (animation-range:entry 0% exit 100%) {
+    @keyframes frame-rise {from {translate:0 12px} to {translate:0 0}}
+    .opening figure {animation:frame-rise auto linear both;animation-timeline:view();animation-range:entry 0% entry 85%}
   }
 }

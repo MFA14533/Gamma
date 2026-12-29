@@ -35,6 +35,7 @@ function render(s, all, business, css, quickQuoteUrl) {
     ]
   };
   const quote = `<a class="quote" href="${esc(quickQuoteUrl(s.title))}" target="_blank" rel="noopener noreferrer">WhatsApp’tan teklif alın ${arrow}</a>`;
+  const call = `<a class="more call" href="tel:${business.telephone}" aria-label="Hemen ara, +90 539 323 10 02"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M6 3H4a2 2 0 0 0-2 2c.4 9 8 16.6 17 17a2 2 0 0 0 2-2v-3.2a1.4 1.4 0 0 0-1.1-1.4l-3.6-.9a1.6 1.6 0 0 0-1.5.4L13 16.5a15 15 0 0 1-5.5-5.6L9.1 9a1.6 1.6 0 0 0 .3-1.4L8.5 4A1.4 1.4 0 0 0 7 3Z"/></svg>Hemen ara</a>`;
   const formUrl = '/?hizmet='+s.slug+'#project-form';
   const index = String(all.indexOf(s)+1).padStart(2,'0');
   const related = page.related.map(slug=>relatedLink(all.find(item=>item.slug===slug))).join('');
@@ -48,8 +49,8 @@ function render(s, all, business, css, quickQuoteUrl) {
 <link rel="canonical" href="${url}">
 <link rel="icon" href="/favicon.png" type="image/png">
 <meta name="theme-color" content="#0c0c0d">
-<link rel="preload" href="/fonts/font-1.woff2?v=tr1" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/font-4.woff2?v=tr1" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/font-1.woff2?v=tr2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/font-4.woff2?v=tr2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${css}">
 <meta property="og:locale" content="tr_TR"><meta property="og:type" content="website">
 <meta property="og:site_name" content="Gamma Productions">
@@ -74,7 +75,7 @@ function render(s, all, business, css, quickQuoteUrl) {
       <div class="intro">
         <h1><span class="label">Elazığ’da</span> ${esc(page.heading[0])} <em>${esc(page.heading[1])}</em></h1>
         <p class="lead">${esc(page.lead)}</p>
-        <div class="actions">${quote}<a class="more" href="#surec">Süreci inceleyin <span aria-hidden="true">↓</span></a></div>
+        <div class="actions">${quote}${call}</div>
       </div>
       <figure>
         <span class="still"><img src="${image}" width="${width}" height="${height}" alt="${esc(alt)}" fetchpriority="high"></span>
@@ -83,7 +84,7 @@ function render(s, all, business, css, quickQuoteUrl) {
     </div>
     <section class="split scene">
       <div><p class="label">Çekimden bir kare</p><h2>${esc(page.example[0])}</h2></div>
-      <div><p>${esc(page.example[1])}</p><a class="more" href="${destination}">${height>width?'Referanslarımız':'Belgesel seçkisini izleyin'} ${arrow}</a></div>
+      <div><p>${esc(page.example[1])}</p><div class="scene-links"><a class="more" href="#surec">Süreci inceleyin <span aria-hidden="true">↓</span></a><a class="more" href="${destination}">${height>width?'Referanslarımız':'Belgesel seçkisini izleyin'} ${arrow}</a></div></div>
     </section>
     <section id="surec" class="split">
       <div><p class="label">Yapım süreci</p><h2>Nasıl çalışıyoruz?</h2></div>
