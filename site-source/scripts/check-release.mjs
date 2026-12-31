@@ -6,6 +6,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { buildInquiryUrl, quickQuoteUrl, projectHint } from '../src/data/inquiry.ts';
 import { services, nearbyProvinces } from '../src/data/services.ts';
 import { clients, films } from '../src/data/portfolio.ts';
+import { readShowreel } from './showreel.mjs';
 import { lensGeometry } from '../src/components/lensFrame.ts';
 import rule from './cloudflare-headers.json' with { type: 'json' };
 
@@ -162,6 +163,33 @@ test('media stays on demand, documentary inquiries and client references match',
   }
   for (const c of clients) assert(home.includes('https://www.instagram.com/'+c.handle+'/'));
   assert.equal(home.match(/<source media="\(max-width:760px\)"[^>]*1080w"/g)?.length,2);
+});
+
+test('one studio screen, three reachable documentaries and no empty showreel', () => {
+  const hero=home.split('class="hero-actions">')[1].split('</div>')[0];
+  const story=home.split('id="portfolio"')[1].split('</section>')[0];
+  assert(story.includes('YAKLAŞIMIMIZ') && story.includes('href="#contact"'));
+  assert.equal(home.match(/id="film-player"/g)?.length,1);
+  assert.equal(story.match(/aria-controls="film-screen"/g)?.length,2);
+  const links=story.match(/<a class="film-frame"[^>]+>/g);
+  assert.equal(links.length, films.length);
+  assert.equal(links.filter(link=>!link.includes(' hidden=')).length,1);
+  for (const f of films) assert(links.some(link=>link.includes('href="'+f.url+'"')));
+  const reel=readShowreel('public');
+  assert.deepEqual(readShowreel('dist'),reel);
+  assert(hero.includes('href="#contact"'));
+  if (reel) {
+    assert(hero.includes('href="'+reel.url+'"') && hero.includes('aria-controls="film-player"'));
+    for(const file of Object.values(reel)) {
+      fileExists(file);
+      assert(read('assets/app.js').includes(file));
+    }
+  } else {
+    assert(hero.includes('href="#portfolio"'));
+    assert.doesNotMatch(home,/gamma-showreel|showreel/i);
+    assert(!read('assets/app.js').includes('/media/gamma-showreel.mp4'));
+  }
+  for(const html of pages.values()) assert(!html.includes('>Çalışmalar</a>'));
 });
 
 test('only the expected application bundle, stylesheet and structured data may load', () => {

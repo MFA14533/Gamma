@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { services } from '../src/data/services.ts';
 import { checkDomain, copyFiles, releaseFiles } from './public-files.mjs';
+import { readShowreel } from './showreel.mjs';
 
 function fixture(t) {
   const temp = fs.mkdtempDisposableSync(path.join(os.tmpdir(), 'gamma-files-'));
@@ -34,6 +35,24 @@ test('only public assets plus the generated service pages and bundles are export
   file(dist, 'images/stale.webp');
   assert.throws(() => releaseFiles(source, dist), /Unexpected release entry/);
   assert.throws(() => releaseFiles(source, dist, false), /Unexpected release entry/);
+});
+
+test('showreel stays hidden without a video and only uses available local assets', t => {
+  const { source, dist } = fixture(t);
+  const base = 'media/gamma-showreel';
+  assert.equal(readShowreel(source), null);
+  file(source, base + '.webp');
+  file(source, base + '.tr.vtt');
+  file(source, base + '.mp4', '');
+  assert.equal(readShowreel(source), null);
+  file(source, base + '.mp4');
+  copyFiles(source, dist, releaseFiles(source, dist, false));
+  assert.deepEqual(readShowreel(dist), {
+    url: '/' + base + '.mp4', poster: '/' + base + '.webp', captions: '/' + base + '.tr.vtt'
+  });
+  const videoOnly = fixture(t).source;
+  file(videoOnly, base + '.mp4');
+  assert.deepEqual(readShowreel(videoOnly), { url: '/' + base + '.mp4' });
 });
 
 test('unapproved files stop the build before copying', t => {

@@ -39,7 +39,7 @@ function render(s, all, business, css, quickQuoteUrl) {
   const formUrl = '/?hizmet='+s.slug+'#project-form';
   const index = String(all.indexOf(s)+1).padStart(2,'0');
   const related = page.related.map(slug=>relatedLink(all.find(item=>item.slug===slug))).join('');
-  const destination = height>width ? '/#referanslar' : '/#portfolio';
+  const destination = height>width ? '/#referanslar' : '/#belgeseller';
   return `<!doctype html>
 <html lang="tr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -66,7 +66,7 @@ function render(s, all, business, css, quickQuoteUrl) {
 <a class="skip" href="#icerik">İçeriğe geç</a>
 <header><div class="wrap">
   <a class="brand" href="/" aria-label="Gamma Productions ana sayfa"><img src="/images/gamma-logo-144.webp" width="50" height="40" alt=""><span>GAMMA<small>PRODUCTIONS</small></span></a>
-  <nav aria-label="Ana menü"><a href="/#portfolio">Çalışmalar</a><a href="/#services">Hizmetler</a><a href="/#about">Stüdyo</a><a class="contact" href="#teklif">Teklif alın ${arrow}</a></nav>
+  <nav aria-label="Ana menü"><a href="/#portfolio">Yaklaşımımız</a><a href="/#services">Hizmetler</a><a href="/#about">Stüdyo</a><a class="contact" href="#teklif">Teklif alın ${arrow}</a></nav>
 </div></header>
 <main id="icerik" class="wrap">
   <nav class="crumb" aria-label="Sayfa yolu"><a href="/">Ana sayfa</a><span>/</span><a href="/#services">Hizmetler</a><span>/</span><span aria-current="page">${esc(s.title)}</span></nav>
@@ -84,7 +84,7 @@ function render(s, all, business, css, quickQuoteUrl) {
     </div>
     <section class="split scene">
       <div><p class="label">Çekimden bir kare</p><h2>${esc(page.example[0])}</h2></div>
-      <div><p>${esc(page.example[1])}</p><div class="scene-links"><a class="more" href="#surec">Süreci inceleyin <span aria-hidden="true">↓</span></a><a class="more" href="${destination}">${height>width?'Referanslarımız':'Belgesel seçkisini izleyin'} ${arrow}</a></div></div>
+      <div><p>${esc(page.example[1])}</p><div class="scene-links"><a class="more" href="#surec">Süreci inceleyin <span aria-hidden="true">↓</span></a><a class="more" href="${destination}">${height>width?'Referanslarımız':'Belgesellerden kesitler'} ${arrow}</a></div></div>
     </section>
     <section id="surec" class="split">
       <div><p class="label">Yapım süreci</p><h2>Nasıl çalışıyoruz?</h2></div>

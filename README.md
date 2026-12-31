@@ -22,6 +22,12 @@ The decorative opening animation is restricted to the opening hero, moves at mos
 
 The export command checks the domain, file inventory and release tests before copying. Run npm run preview:portable after building to preview the production files locally. Use Node 24.2 or newer in the Node 24 series. The embedded project form remains disabled until opened as a top-level page. The local preview headers are not deployed as GitHub Pages response headers.
 
+## Studio showreel
+
+When the approved edit is ready, place the web encode in `site-source/public/media/gamma-showreel.mp4`. Use a landscape H.264 MP4 with a front-loaded index for progressive playback. Optional assets in the same folder are `gamma-showreel.webp` and `gamma-showreel.tr.vtt`. Only put material cleared for public release in that folder.
+
+Restart the dev server or rebuild and export as above. The build selects the hero action for both the initial HTML and the interactive page. Without a nonempty MP4 it links to the studio introduction. The player loads media on demand. Before deploying, verify playback, captions, keyboard dismissal and the project link. Keep the three documentary excerpts separate from the showreel.
+
 ## Cloudflare compatibility
 
 The preview reads the five response headers from [the Cloudflare rule](site-source/scripts/cloudflare-headers.json). Publishing the website alone does not activate that rule. It is a single rule for the zone's `http_response_headers_transform` phase. Preserve existing rules. Its additional CSP restricts embedding and leaves the page-specific policies in place.

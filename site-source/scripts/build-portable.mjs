@@ -1,5 +1,6 @@
 import { protectPage } from './delivery.mjs';
 import { copyFiles, releaseFiles } from './public-files.mjs';
+import { readShowreel } from './showreel.mjs';
 import fs from 'node:fs';
 import { buildServicePages } from './service-pages.mjs';
 import path from 'node:path';
@@ -16,8 +17,9 @@ function add(file){file=path.resolve(file);const normalized=file.replaceAll(Stri
 // Include only the icons actually imported by the application.
 if(!file.includes('node_modules'))text=text.replace(/import\s*\{([^}]+)\}\s*from\s*['"]lucide-react['"];?/g,(_,names)=>names.split(',').map(name=>{name=name.trim();const slug=name.replace(/([a-z0-9])([A-Z])/g,'$1-$2').toLowerCase();return 'import '+name+' from "lucide-react/dist/esm/icons/'+slug+'.js";'}).join('\n'));if(/\.[tj]sx?$/.test(file)&&(!file.includes('node_modules')||normalized.includes('/lucide-react/dist/esm/')))text=ts.transpileModule(text,{compilerOptions:{jsx:ts.JsxEmit.ReactJSX,module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;const req=createRequire(file);text=text.replace(/require\(["']([^"']+)["']\)/g,(_,spec)=>{if(spec.endsWith('.css'))return '{}';return `__r(${add(req.resolve(spec))})`});modules[id]=`function(module,exports,__r){${text}\n}`;return id;}
 const app=add(path.join(root,'src/App.tsx')),entry=add(path.join(root,'src/main.tsx'));
-const runtime=()=>`const process={env:{NODE_ENV:'production'}};const __m=[${modules.join(',')}];const __c={};function __r(i){if(__c[i])return __c[i].exports;const m=__c[i]={exports:{}};__m[i](m,m.exports,__r);return m.exports;}`;
 copyFiles('public', 'dist', releaseFiles('public', 'dist', false));
+const reel=JSON.stringify(readShowreel('dist'));
+const runtime=()=>`const __GAMMA_SHOWREEL__=${reel};const process={env:{NODE_ENV:'production'}};const __m=[${modules.join(',')}];const __c={};function __r(i){if(__c[i])return __c[i].exports;const m=__c[i]={exports:{}};__m[i](m,m.exports,__r);return m.exports;}`;
 fs.mkdirSync('dist/assets',{recursive:true});
 fs.writeFileSync('dist/assets/app.js',transformSync(`(()=>{${runtime()};__r(${entry});})();`,{minify:true,target:'es2020',legalComments:'inline'}).code);
 const react=add(require.resolve('react')),renderer=add(require.resolve('react-dom/server.browser'));

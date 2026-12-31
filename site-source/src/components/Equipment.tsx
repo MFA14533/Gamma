@@ -436,6 +436,16 @@ export default function Equipment(){
    window.scrollTo({top:start+travel*position/steps,behavior:mode==='motion'?'smooth':'instant'});
  };
  return <section ref={root} id="production" className={'equipment'+(linear?' linear':'')} aria-label="Kadrajın arkasında">
+   <noscript>
+     <div className="equipment-guide">
+       <p className="eyebrow">04 / KADRAJIN ARKASINDA</p>
+       {scenes.map(scene=><details key={scene.label}>
+         <summary>{scene.name}</summary>
+         <p>{scene.copy}</p>
+       </details>)}
+       <a className="scene-skip" href="#about">Stüdyoya geç ↓</a>
+     </div>
+   </noscript>
    <div className="equipment-stage">
      <div className="scene-haze" aria-hidden="true"/><div className="depth-foreground" aria-hidden="true"/>
      <div className="scene-heading">
